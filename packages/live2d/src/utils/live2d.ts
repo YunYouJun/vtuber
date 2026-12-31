@@ -1,44 +1,29 @@
 import * as PIXI from 'pixi.js'
-
-import * as pixiLive2dDisplay from 'pixi-live2d-display'
-
-// Kalidokit provides a simple easing function
-// (linear interpolation) used for animation smoothness
-// you can use a more advanced easing function if you want
-// todo change to npm
-
-import { isClient } from '@vueuse/core'
+import { Live2DModel } from 'pixi-live2d-display/cubism4'
+import type { Cubism4InternalModel } from 'pixi-live2d-display/cubism4'
+import * as Kalidokit from 'kalidokit'
+import type { Results } from '@mediapipe/face_mesh'
+import type { Landmarks, MotionClip } from '../../../vtuber/src/motion'
 import { drawResults } from './mediapipe'
 import { getVideoElement } from './helper'
 
-const { Live2DModel } = pixiLive2dDisplay
+Live2DModel.registerTicker(PIXI.Ticker)
 
-if (isClient)
-  window.PIXI = PIXI
-
-const {
-  // Face,
-  Vector: { lerp },
-  Utils: { clamp },
-} = window.Kalidokit
-
-// const { lerp } = Vector
-// const { clamp } = Utils
+const { clamp } = Kalidokit.Utils
+const lerp = (a: number, b: number, weight: number) => a + (b - a) * weight
 
 // Url to Live2D
 const modelUrl = 'https://cdn.jsdelivr.net/npm/@yunyoujun/live2d@1.0.0/小云.model3.json'
 
-let currentModel: any
-let facemesh: any
+let currentModel: Live2DModel<Cubism4InternalModel>
 
 // update live2d model internal state
-function rigFace(result: any, lerpAmount = 0.7) {
+function rigFace(result: Kalidokit.TFace, lerpAmount = 0.7) {
   if (!currentModel || !result)
     return
   const coreModel = currentModel.internalModel.coreModel
 
-  // @ts-expect-error argument type
-  currentModel.internalModel.motionManager.update = (..._args) => {
+  currentModel.internalModel.motionManager.update = () => {
     // disable default blink animation
     currentModel.internalModel.eyeBlink = undefined
 
@@ -104,92 +89,32 @@ function rigFace(result: any, lerpAmount = 0.7) {
       'ParamMouthForm',
       0.3 + lerp(result.mouth.x, coreModel.getParameterValueById('ParamMouthForm'), 0.3),
     )
+    return true
   }
 }
 
-function animateLive2DModel(points) {
-  const videoElement = getVideoElement()
-
+export function applyFace(points: Landmarks['faceLandmarks'], size?: MotionClip) {
   if (!currentModel || !points)
     return
-
-  let riggedFace
-
-  if (points) {
-    // use kalidokit face solver
-    riggedFace = Kalidokit.Face.solve(points, {
-      runtime: 'mediapipe',
-      video: videoElement,
-    })
-    rigFace(riggedFace, 0.5)
-  }
+  const face = Kalidokit.Face.solve(points, {
+    runtime: 'mediapipe',
+    ...size ? { imageSize: { width: size.width, height: size.height } } : { video: getVideoElement() },
+  })
+  if (face)
+    rigFace(face, 0.5)
 }
 
-function onResults(results) {
+function onResults(results: Results) {
   drawResults(results.multiFaceLandmarks[0])
-  animateLive2DModel(results.multiFaceLandmarks[0])
+  applyFace(results.multiFaceLandmarks[0])
 }
 
 // start camera using mediapipe camera utils
-async function startCamera() {
-  // Use `Mediapipe` utils to get camera - lower resolution = higher fps
-  // const { Camera } = await import('@mediapipe/camera_utils')
-  const videoElement = getVideoElement()
-
-  const camera = new Camera(videoElement, {
-    onFrame: async () => {
-      await facemesh.send({ image: videoElement })
-    },
-    width: 640,
-    height: 480,
-  })
-  camera.start()
-}
-
-export async function main() {
-  // create pixi application
-  const app = new PIXI.Application({
-    view: document.getElementById('live2d'),
-    autoStart: true,
-    backgroundAlpha: 0,
-    backgroundColor: 0xFFFFFF,
-    resizeTo: window,
-  })
-
-  // load live2d model
-  currentModel = await Live2DModel.from(modelUrl, { autoInteract: false })
-  currentModel.scale.set(0.4)
-  currentModel.interactive = true
-  currentModel.anchor.set(0.5, 0.5)
-  currentModel.position.set(window.innerWidth * 0.5, window.innerHeight * 0.8)
-
-  // Add events to drag model
-  currentModel.on('pointerdown', (e) => {
-    currentModel.offsetX = e.data.global.x - currentModel.position.x
-    currentModel.offsetY = e.data.global.y - currentModel.position.y
-    currentModel.dragging = true
-  })
-  currentModel.on('pointerup', (_e: any) => {
-    currentModel.dragging = false
-  })
-  currentModel.on('pointermove', (e) => {
-    if (currentModel.dragging)
-      currentModel.position.set(e.data.global.x - currentModel.offsetX, e.data.global.y - currentModel.offsetY)
-  })
-
-  // Add mousewheel events to scale model
-  document.querySelector('#live2d')?.addEventListener('wheel', (e) => {
-    e.preventDefault()
-    currentModel.scale.set(clamp(currentModel.scale.x + event.deltaY * -0.001, -0.5, 10))
-  })
-
-  // add live2d model to stage
-  app.stage.addChild(currentModel)
-
+export async function startCamera() {
   // create media pipe facemesh instance
-  facemesh = new FaceMesh({
+  const facemesh = new window.FaceMesh({
     locateFile: (file) => {
-      return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+      return `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/${file}`
     },
   })
 
@@ -204,5 +129,63 @@ export async function main() {
   // pass facemesh callback function
   facemesh.onResults(onResults)
 
-  startCamera()
+  const videoElement = getVideoElement()
+
+  const camera = new window.Camera(videoElement, {
+    onFrame: async () => {
+      await facemesh.send({ image: videoElement })
+    },
+    width: 640,
+    height: 480,
+  })
+  await camera.start()
+  return async () => {
+    await camera.stop()
+    await facemesh.close()
+  }
+}
+
+export async function main() {
+  // create pixi application
+  const view = document.querySelector<HTMLCanvasElement>('#live2d')
+  if (!view)
+    throw new Error('Live2D 画布不可用')
+  const app = new PIXI.Application({
+    view,
+    autoStart: true,
+    backgroundAlpha: 0,
+    backgroundColor: 0xFFFFFF,
+    resizeTo: window,
+  })
+
+  // load live2d model
+  currentModel = await Live2DModel.from(modelUrl, { autoInteract: false }) as Live2DModel<Cubism4InternalModel>
+  currentModel.scale.set(Math.min(0.4, window.innerHeight / 2300, window.innerWidth / 1600))
+  currentModel.eventMode = 'static'
+  currentModel.anchor.set(0.5, 0.5)
+  currentModel.position.set(window.innerWidth * 0.5, window.innerHeight * 0.9)
+
+  const offset = new PIXI.Point()
+  let dragging = false
+  currentModel.on('pointerdown', (e) => {
+    offset.x = e.global.x - currentModel.position.x
+    offset.y = e.global.y - currentModel.position.y
+    dragging = true
+  })
+  currentModel.on('pointerup', () => {
+    dragging = false
+  })
+  currentModel.on('pointermove', (e) => {
+    if (dragging)
+      currentModel.position.set(e.global.x - offset.x, e.global.y - offset.y)
+  })
+
+  // Add mousewheel events to scale model
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault()
+    currentModel.scale.set(clamp(currentModel.scale.x + e.deltaY * -0.001, 0.05, 10))
+  })
+
+  // add live2d model to stage
+  app.stage.addChild(currentModel)
 }

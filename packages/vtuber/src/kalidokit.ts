@@ -8,8 +8,9 @@ import type { MaybeRef } from '@vueuse/shared'
 
 import type * as mpHolistic from '@mediapipe/holistic'
 
-import type * as CameraUtils from '@mediapipe/camera_utils'
 import { VRMSchema } from '@pixiv/three-vrm'
+import type { Landmarks } from './motion'
+import { fromHolistic } from './motion'
 import { drawResults, useHolistic } from './mediapipe'
 import { animateVRM, useVrm } from './vrm'
 import { useThree } from './three'
@@ -62,7 +63,11 @@ export function useVtuber(options: VtuberOptions) {
 
   let scene: THREE.Scene
 
-  let holistic: mpHolistic.Holistic
+  let holistic: Promise<mpHolistic.Holistic> | undefined
+
+  function applyMotion(results: Landmarks, imageSize: { width: number, height: number }) {
+    animateVRM({ type: 'kalidokit', vrm: currentVrm, imageSize, results })
+  }
 
   const drawMpResults = useStorage(`${storageKey}-draw-mp-results`, false)
 
@@ -167,63 +172,39 @@ export function useVtuber(options: VtuberOptions) {
       animateLip(currentVrm)
     },
 
-    /**
-     * 初始化 Holistic 检测
-     */
+    applyMotion,
+    cameraVideo: () => unref(videoRef),
+
     async initHolistic() {
-      if (holistic)
-        consola.info('Holistic 实例已存在，重新实例化')
-
-      // createVtuber(options)
-      const canvasEl = unref(mpCanvasRef)
-      const videoEl = unref(videoRef)
-      if (!canvasEl) {
-        consola.error('canvasEl is not found')
-        return
+      holistic ??= useHolistic({ cdn: options.cdn })
+      try {
+        const detector = await holistic
+        detector.reset()
+        return detector
       }
-      if (!videoEl) {
-        consola.error('videoEl is not found')
-        return
+      catch (error) {
+        holistic = undefined
+        throw error
       }
+    },
 
-      consola.info('start holistic...')
-
-      /* SETUP MEDIAPIPE HOLISTIC INSTANCE */
-
-      const onResults = (results: mpHolistic.Results) => {
-        // Draw landmark guides
-        if (drawMpResults.value)
-          drawResults(canvasEl, videoEl, results, options.cdn)
-
-        // Animate model
-        animateVRM({
-          type: 'kalidokit',
-          vrm: currentVrm,
-          videoEl,
-          results,
-        })
-      }
-
-      holistic = await useHolistic({
-        cdn: options.cdn,
+    async detectFrame(detector: mpHolistic.Holistic, video = unref(videoRef)) {
+      if (!video)
+        throw new Error('视频未就绪')
+      let points: Landmarks = {}
+      detector.onResults((results) => {
+        const canvas = unref(mpCanvasRef)
+        if (canvas && drawMpResults.value && video === unref(videoRef))
+          drawResults(canvas, video, results, options.cdn)
+        points = fromHolistic(results)
       })
+      await detector.send({ image: video })
+      return points
+    },
 
-      // Pass holistic a callback function
-      holistic.onResults(onResults)
-
-      // Use `Mediapipe` utils to get camera - lower resolution = higher fps
-      // const { Camera } = await import('@mediapipe/camera_utils')
-      let cameraUtils: typeof CameraUtils
-      if (options.cdn)
-        cameraUtils = window as any
-      else cameraUtils = (await import('@mediapipe/camera_utils')).default
-
-      const camera = new cameraUtils.Camera(videoEl, {
-        onFrame: async () => {
-          await holistic.send({ image: videoEl })
-        },
-      })
-      camera.start()
+    async disposeDetector() {
+      const detector = await holistic
+      await detector?.close()
     },
   }
 }

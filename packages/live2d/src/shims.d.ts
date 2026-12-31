@@ -1,5 +1,9 @@
 declare interface Window {
-  // extend the window
+  Camera: typeof import('@mediapipe/camera_utils').Camera
+  FaceMesh: typeof import('@mediapipe/face_mesh').FaceMesh
+  FACEMESH_TESSELATION: typeof import('@mediapipe/face_mesh').FACEMESH_TESSELATION
+  drawConnectors: typeof import('@mediapipe/drawing_utils').drawConnectors
+  drawLandmarks: typeof import('@mediapipe/drawing_utils').drawLandmarks
 }
 
 // with vite-plugin-vue-markdown, markdown files can be treated as Vue components

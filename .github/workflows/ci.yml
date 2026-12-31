@@ -2,40 +2,24 @@ name: CI
 
 on:
   push:
-    branches:
-      - master
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
-    strategy:
-      matrix:
-        node-version: [16.x]
-        os: [ubuntu-latest]
-      fail-fast: false
-
-    runs-on: ${{ matrix.os }}
-
+  verify:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v2
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          run_install: true
-
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
-        with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 24
           cache: pnpm
-
-      - name: Build Client
-        run: pnpm build:client
-
-      # gh-pages, now use vercel
-      # - name: Deploy
-      #   uses: peaceiris/actions-gh-pages@v3
-      #   with:
-      #     github_token: ${{ secrets.GITHUB_TOKEN }}
-      #     publish_dir: ./packages/client/dist
-      #     force_orphan: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm build:client
+      - run: pnpm build:live2d

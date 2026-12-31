@@ -3,7 +3,7 @@ import * as THREE from 'three'
 
 import type { VRM } from '@pixiv/three-vrm'
 import { VRMSchema } from '@pixiv/three-vrm'
-import type { Results } from '@mediapipe/holistic'
+import type { Landmarks } from '../motion'
 
 interface BaseAnimateVrmOptions {
   vrm: VRM
@@ -11,15 +11,15 @@ interface BaseAnimateVrmOptions {
 
 export interface KalidokitAnimateOptions extends BaseAnimateVrmOptions {
   type: 'kalidokit'
-  videoEl: HTMLVideoElement
-  results: Results
+  imageSize: { width: number, height: number }
+  results: Landmarks
 }
 
 export interface AnimateResults {
-  riggedPose?: Partial<Kalidokit.TPose>
-  riggedLeftHand?: Partial<Kalidokit.THand<'Left'>>
-  riggedRightHand?: Partial<Kalidokit.THand<'Right'>>
-  riggedFace?: Partial<Kalidokit.TFace>
+  riggedPose?: Kalidokit.TPose
+  riggedLeftHand?: Kalidokit.THand<'Left'>
+  riggedRightHand?: Kalidokit.THand<'Right'>
+  riggedFace?: Kalidokit.TFace
 }
 
 export interface CustomAnimateOptions extends BaseAnimateVrmOptions {
@@ -63,7 +63,7 @@ export function animateVRM(options: AnimateVrmOptions) {
   // Import Helper Functions from Kalidokit
   // const remap = Kalidokit.Utils.remap
   const clamp = Kalidokit.Utils.clamp
-  const lerp = Kalidokit.Vector.lerp
+  const lerp = (a: number, b: number | null, weight: number) => THREE.MathUtils.lerp(a, b ?? 0, weight)
 
   const oldLookTarget = new THREE.Euler()
 
@@ -117,11 +117,11 @@ export function animateVRM(options: AnimateVrmOptions) {
   let riggedFace: Kalidokit.TFace | undefined
 
   if (options.type === 'kalidokit') {
-    const { videoEl, results } = options
+    const { imageSize, results } = options
 
     const faceLandmarks = results.faceLandmarks
     // Pose 3D Landmarks are with respect to Hip distance in meters
-    const pose3DLandmarks = (results as any).ea
+    const pose3DLandmarks = results.poseWorldLandmarks
     // Pose 2D landmarks are with respect to videoWidth and videoHeight
     const pose2DLandmarks = results.poseLandmarks
     // Be careful, hand landmarks may be reversed
@@ -132,7 +132,7 @@ export function animateVRM(options: AnimateVrmOptions) {
     if (faceLandmarks) {
       riggedFace = Kalidokit.Face.solve(faceLandmarks, {
         runtime: 'mediapipe',
-        video: videoEl,
+        imageSize,
       })
     }
 
@@ -140,7 +140,7 @@ export function animateVRM(options: AnimateVrmOptions) {
     if (pose2DLandmarks && pose3DLandmarks) {
       riggedPose = Kalidokit.Pose.solve(pose3DLandmarks, pose2DLandmarks, {
         runtime: 'mediapipe',
-        video: videoEl,
+        imageSize,
       })
     }
 

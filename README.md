@@ -16,6 +16,8 @@
 
 ## Usage
 
+推荐使用 Node.js 24 和 pnpm 9.15.9。
+
 ```bash
 # install dependencies
 pnpm i
@@ -24,7 +26,39 @@ pnpm i
 pnpm run dev
 ```
 
+## 录制与回放动作
+
+在 VRM 页面底部工具栏里选择输入方式。
+
+- **摄像头**　点击「捕捉身体」→「录制动作」→「结束并导出动作」。点击「停止」会结束捕捉并关闭摄像头。
+- **本地视频**　点击「从视频提取动作」，选择浏览器能解码、可定位时间的视频。按每秒 15 帧依次识别，完成后下载 `motion.json`。中途停止会取消导出。
+- **回放**　加载角色后点击「导入动作 JSON」。无需打开摄像头。运行 `pnpm live2d:dev` 也可以导入同一文件，Live2D 只使用面部数据。
+
+识别在浏览器本地执行。文件不含原始音视频，但包含面部和身体特征，请谨慎分享。录制数据保存在内存中，建议先用短片测试。
+
+### 接入其他识别器
+
+[动作格式和播放器](./packages/vtuber/src/motion.ts) 使用项目自定义的 MediaPipe 关键点序列。顶层字段为 `format`（固定为 `vtuber/landmarks@1`）、原视频像素尺寸 `width`、`height` 和数组 `frames`。每帧的 `timeMs` 是从开始算起的非负毫秒数，须严格递增。未识别到的通道省略，整段至少包含一个有效通道。
+
+| 通道 | 点数 | 坐标 |
+| --- | ---: | --- |
+| `faceLandmarks` | 468 或 478 | MediaPipe 归一化图像坐标 |
+| `leftHandLandmarks`、`rightHandLandmarks` | 每手 21 | 同上，保留原始左右手顺序 |
+| `poseLandmarks` | 33 | 同上，需同时提供身体世界坐标 |
+| `poseWorldLandmarks` | 33 | 以髋部中心为原点，单位为米 |
+
+点按 MediaPipe 顺序排列，每点含数值 `x`、`y`、`z`，可选 `visibility`。其他识别器可在导出时转换到上述约定。若需要在 VRM 工具间交换已解算的骨骼、表情和视线动画，可参考 [VRM Animation](https://vrm.dev/en/vrma/)，当前播放器只读取上述 JSON。
+
 ## Dev
+
+```bash
+pnpm test          # 动作格式与回放时序
+pnpm typecheck     # VRM 客户端、Live2D、核心库
+pnpm build:client
+pnpm build:live2d
+```
+
+手动验收时，选择一段包含转头和说话动作的真人短片，导出后确认 `frames` 中的时间递增、面部和身体关键点随动作变化。在 VRM 客户端和 Live2D 页面分别导入同一份文件，确认头部和嘴型跟随，并检查停止、再次导入和自然结束。模型和部分推理资源首次加载需要联网。
 
 ### Docs
 

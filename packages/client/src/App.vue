@@ -10,7 +10,7 @@ useHead({
 })
 
 if (isClient)
-  globalThis.face = {}
+  window.face = {}
 </script>
 
 <template>

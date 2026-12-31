@@ -22,8 +22,6 @@ const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
 // 根据已记录的数据，播放动作
 // const isActionPlaying = ref(false)
 
-const root = ref<HTMLDivElement>()
-
 /**
  * 显示圆形窗口时，则默认打开摄像头
  */
@@ -65,7 +63,7 @@ function togglePictureInPicture() {
     class="fixed bottom-0 left-0 w-full shadow-dark-900 transition duration-300 hover:(bg-gray-200 bg-opacity-50 opacity-100)"
     :class="persist ? 'opacity-100' : 'opacity-0'"
   >
-    <nav ref="root" class="flex flex-col shadow-xl">
+    <nav class="flex flex-col shadow-xl">
       <div class="flex flex-wrap-reverse justify-center gap-1 p-2 text-xl">
         <IconButton
           :active="persist"
@@ -140,7 +138,7 @@ function togglePictureInPicture() {
 
         <DetectionControls />
 
-        <IconButton :active="vtbStore.instance && vtbStore.instance?.drawMpResults" title="绘制标记" @click="vtbStore.instance!.drawMpResults = !vtbStore.instance?.drawMpResults">
+        <IconButton :active="vtbStore.drawingGuides" title="绘制标记" @click="vtbStore.toggleGuides()">
           <i-ri-mark-pen-line />
         </IconButton>
 

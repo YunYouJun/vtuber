@@ -1,12 +1,74 @@
 <script setup lang="ts">
-import { main } from '~/utils/live2d'
+import { parseMotion, playMotion } from '../../../vtuber/src/motion'
+import { applyFace, main, startCamera } from '~/utils/live2d'
 
-onMounted(() => {
-  main()
+const ready = ref(false)
+const busy = ref(false)
+const message = ref('')
+const input = ref<HTMLInputElement>()
+const cancel = shallowRef<() => void>()
+
+function stop() {
+  cancel.value?.()
+  cancel.value = undefined
+  busy.value = false
+}
+
+async function run(file?: File) {
+  message.value = ''
+  busy.value = true
+  try {
+    if (!file) {
+      cancel.value = await startCamera()
+      return
+    }
+    const clip = parseMotion(await file.text())
+    if (!clip.frames.some(frame => frame.faceLandmarks))
+      throw new Error('此动作没有面部关键点')
+    cancel.value = playMotion(clip, frame => applyFace(frame.faceLandmarks, clip), stop)
+  }
+  catch (error) {
+    stop()
+    message.value = error instanceof Error ? error.message : '加载失败'
+  }
+}
+
+function importMotion() {
+  const file = input.value?.files?.[0]
+  if (input.value && file) {
+    input.value.value = ''
+    run(file)
+  }
+}
+
+onMounted(async () => {
+  try {
+    await main()
+    ready.value = true
+  }
+  catch {
+    message.value = 'Live2D 模型加载失败，请检查网络后刷新'
+  }
 })
+onBeforeUnmount(stop)
 </script>
 
 <template>
+  <div class="motion-controls">
+    <input ref="input" type="file" hidden accept=".json" @change="importMotion">
+    <button v-if="busy" :disabled="!cancel" @click="stop">
+      停止
+    </button>
+    <template v-else>
+      <button :disabled="!ready" @click="run()">
+        开启摄像头
+      </button>
+      <button :disabled="!ready" @click="input?.click()">
+        导入动作 JSON
+      </button>
+    </template>
+    <span role="status">{{ message }}</span>
+  </div>
   <video class="input_video" width="1280px" height="720px" />
   <div class="preview">
     <canvas class="guides" />
@@ -23,6 +85,23 @@ meta:
 </route>
 
 <style lang="scss">
+.motion-controls {
+  position: fixed;
+  z-index: 3;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.motion-controls button {
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 24px;
+  color: white;
+  background: #137dbd;
+}
+
 video {
   position: absolute;
   right: 0;

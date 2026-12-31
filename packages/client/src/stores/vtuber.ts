@@ -4,7 +4,13 @@ import { useToggle } from '@vueuse/core'
 import type { useVtuber } from 'vtuber'
 
 export const useVtuberStore = defineStore('vtuber', () => {
-  const instance = ref<ReturnType<typeof useVtuber>>()
+  const instance = shallowRef<ReturnType<typeof useVtuber>>()
+  const drawingGuides = computed(() => instance.value?.drawMpResults.value ?? false)
+
+  function toggleGuides() {
+    if (instance.value)
+      instance.value.drawMpResults.value = !drawingGuides.value
+  }
 
   /**
    * 是否显示 Webcam 摄像头
@@ -38,11 +44,13 @@ export const useVtuberStore = defineStore('vtuber', () => {
    * @param vtuber
    */
   const setInstance = (vtuber: ReturnType<typeof useVtuber>) => {
-    instance.value = vtuber
+    instance.value = markRaw(vtuber)
   }
 
   return {
     instance,
+    drawingGuides,
+    toggleGuides,
 
     showWebcam,
     curModelUrl,

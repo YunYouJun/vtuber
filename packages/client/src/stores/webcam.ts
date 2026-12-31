@@ -1,18 +1,8 @@
 import { namespace } from '@vtuber/shared'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 
-const currentCamera = ref<string>()
-
-const { videoInputs: cameras } = useDevicesList({
-  requestPermissions: true,
-  onUpdated() {
-    if (!cameras.value.find(i => i.deviceId === currentCamera.value))
-      currentCamera.value = cameras.value[0]?.deviceId
-  },
-})
-
-const { stream, enabled } = useUserMedia({
-  videoDeviceId: currentCamera,
+const { stream, enabled, start, stop } = useUserMedia({
+  constraints: { video: true, audio: false },
 })
 
 export const useWebcamStore = defineStore('webcam', () => {
@@ -25,6 +15,8 @@ export const useWebcamStore = defineStore('webcam', () => {
   const toggleFitHeight = useToggle(fitHeight)
 
   return {
+    start,
+    stop,
     stream,
     enabled,
     show,

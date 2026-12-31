@@ -2,21 +2,34 @@
   "compilerOptions": {
     "incremental": false,
     "target": "es2017",
-    "lib": ["DOM", "ESNext"],
+    "lib": [
+      "DOM",
+      "ESNext"
+    ],
     "baseUrl": ".",
     "module": "ESNext",
     "moduleResolution": "node",
     "paths": {
-      "~/*": ["packages/client/src/*"],
-      "@vtuber/*": ["packages/*/src"],
-      "vtuber": ["packages/vtuber/src/index"],
-      "vtuber/*": ["packages/vtuber/src/*"]
+      "~/*": [
+        "packages/client/src/*"
+      ],
+      "@vtuber/*": [
+        "packages/*/src"
+      ],
+      "vtuber": [
+        "packages/vtuber/src/index"
+      ],
+      "vtuber/*": [
+        "packages/vtuber/src/*"
+      ]
     },
     "resolveJsonModule": true,
     "types": [
       "vite/client",
       "vite-plugin-vue-layouts/client",
-      "unplugin-vue-router/client"
+      "vite-plugin-pages/client",
+      "vite-plugin-pwa/client",
+      "node"
     ],
     "strict": true,
     "strictNullChecks": true,
@@ -25,6 +38,15 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["docs/.vitepress", "packages/*/src", "packages/global.d.ts"],
-  "exclude": ["dist", "node_modules"]
+  "include": [
+    "docs/.vitepress",
+    "packages/client/src",
+    "packages/vtuber/src",
+    "packages/shared/src",
+    "packages/global.d.ts"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules"
+  ]
 }

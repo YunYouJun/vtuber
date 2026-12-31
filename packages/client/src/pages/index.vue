@@ -23,15 +23,11 @@ useHead({
   script: !isDev
     ? [
         {
-          src: 'https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.js',
+          src: 'https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/holistic.js',
           crossorigin: 'anonymous',
         },
         {
-          src: 'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js',
-          crossorigin: 'anonymous',
-        },
-        {
-          src: 'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js',
+          src: 'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js',
           crossorigin: 'anonymous',
         },
       ]
@@ -107,12 +103,13 @@ function onDrop(e: DragEvent) {
       <div v-if="vtbStore.loadPercent !== 100 || vtbStore.loadPercent < 0" flex="~ col" class="fixed z-1 h-full w-full items-center justify-center bg-black bg-opacity-70">
         <OpenAnimation />
         <ProgressRoot
-
+          :model-value="Math.max(0, vtbStore.loadPercent)"
           class="relative h-4 w-full overflow-hidden rounded-full bg-black bg-op-50 shadow sm:h-5 sm:w-[300px]"
           style="transform: translateZ(0)"
         >
           <ProgressIndicator
-            class="ease-[cubic-bezier(0.65, 0, 0.35, 1)] h-full w-full rounded-full bg-white bg-opacity-90 transition-transform duration-[660ms]"
+            class="h-full w-full rounded-full bg-white bg-opacity-90 transition-transform duration-[660ms]"
+            style="transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1)"
             :style="`transform: translateX(-${100 - vtbStore.loadPercent}%)`"
           />
         </ProgressRoot>

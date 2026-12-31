@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // import { initVtuber } from 'vtuber/mmd'
-const facePoints = computed(() => globalThis.face.points)
+const facePoints = computed(() => window.face.points)
 
 const vtuberCanvasRef = ref<HTMLCanvasElement>()
 let ctx: null | CanvasRenderingContext2D = null
