@@ -6,27 +6,26 @@
       "DOM",
       "ESNext"
     ],
-    "baseUrl": ".",
     "module": "ESNext",
-    "moduleResolution": "node",
+    "moduleResolution": "Bundler",
     "paths": {
       "~/*": [
-        "packages/client/src/*"
+        "./packages/client/src/*"
       ],
       "@vtuber/*": [
-        "packages/*/src"
+        "./packages/*/src"
       ],
       "vtuber": [
-        "packages/vtuber/src/index"
+        "./packages/vtuber/src/index"
       ],
       "vtuber/*": [
-        "packages/vtuber/src/*"
+        "./packages/vtuber/src/*"
       ]
     },
     "resolveJsonModule": true,
     "types": [
       "vite/client",
-      "vite-plugin-vue-layouts/client",
+      "vite-plugin-vue-layouts-next/client",
       "vite-plugin-pages/client",
       "vite-plugin-pwa/client",
       "node"

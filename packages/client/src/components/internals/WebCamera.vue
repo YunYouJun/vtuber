@@ -7,11 +7,11 @@ const namespace = 'vtb'
 
 const size = useStorage(
   `${namespace}-webcam-size`,
-  Math.round(Math.min(globalThis.innerHeight, globalThis.innerWidth / 8)),
+  Math.min(200, Math.max(110, Math.round(globalThis.innerWidth / 7))),
 )
 const position = useStorage(`${namespace}-webcam-pos`, {
-  x: globalThis.innerWidth - size.value - 30,
-  y: globalThis.innerHeight - size.value - 30,
+  x: globalThis.innerWidth - size.value - 20,
+  y: globalThis.innerHeight - size.value - 112,
 })
 
 const frame = ref<HTMLElement>()
@@ -23,24 +23,26 @@ defineExpose({
 })
 
 watchEffect(() => {
-  // if (video.value) video.value.srcObject = stream.value!
   if (video.value)
-    video.value.srcObject = webcamStore.stream!
+    video.value.srcObject = webcamStore.stream ?? null
 }, { flush: 'post' })
 
-const { style: containerStyle } = useDraggable(
-  frame as unknown as HTMLElement,
+const { style: containerStyle, x, y } = useDraggable(
+  frame,
   {
     initialValue: position,
+    onMove(pos) { position.value = pos },
+    onEnd: keepVisible,
   },
 )
 
 const { isDragging: handlerDown } = useDraggable(
-  handler as unknown as HTMLElement,
+  handler,
   {
+    onEnd: keepVisible,
     onMove({ x, y }) {
       size.value = Math.max(
-        10,
+        80,
         Math.min(x - position.value.x, y - position.value.y) / 0.8536,
       )
     },
@@ -61,16 +63,14 @@ const handleStyle = computed(() => ({
   cursor: 'nwse-resize',
 }))
 
-function fixPosistion() {
-  // move back if the camera is outside of the canvas
-  if (position.value.x >= globalThis.innerWidth)
-    position.value.x = globalThis.innerWidth - size.value - 30
-  if (position.value.y >= globalThis.innerHeight)
-    position.value.y = globalThis.innerHeight - size.value - 30
+function keepVisible() {
+  size.value = Math.min(size.value, window.innerWidth - 32, window.innerHeight - 150)
+  x.value = Math.max(0, Math.min(x.value, window.innerWidth - size.value))
+  y.value = Math.max(64, Math.min(y.value, window.innerHeight - size.value - 96))
+  position.value = { x: x.value, y: y.value }
 }
-
-useEventListener('resize', fixPosistion)
-onMounted(fixPosistion)
+useEventListener('resize', keepVisible)
+onMounted(keepVisible)
 
 const isRounded = ref(true)
 
@@ -88,7 +88,7 @@ const videoClass = computed(() => {
 </script>
 
 <template>
-  <div class="fixed z-10 cursor-move" :style="containerStyle">
+  <div class="webcam-preview fixed cursor-move touch-none" :style="containerStyle">
     <div
       ref="frame"
       class="flex items-center justify-center overflow-hidden bg-dark-300 bg-opacity-30 shadow-lg"

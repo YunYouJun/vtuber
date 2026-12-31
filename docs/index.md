@@ -2,17 +2,16 @@
 layout: home
 
 hero:
-  name: Vtuber
+  name: Vtuber Studio
   tagline: 在浏览器里捕捉动作，用 VRM 和 Live2D 回放
   image:
-    # TODO: add light or dark mode
-    src: /favicon.svg
-    alt: Logo image
+    src: /images/motion-replay.webp
+    alt: VRM 和 Live2D 同步回放面部动作
   actions:
     - text: 录制与回放
       link: /guide/extensions
     - theme: alt
-      text: 试用 VRM
+      text: 打开工作室
       link: https://vtuber.yunyoujun.cn
 
 features:

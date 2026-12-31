@@ -1,10 +1,10 @@
+import type { UserModule } from './types'
+import { setupLayouts } from 'virtual:generated-layouts'
+import generatedRoutes from 'virtual:generated-pages'
 // register vue composition api globally
 import { ViteSSG } from 'vite-ssg'
-import generatedRoutes from 'virtual:generated-pages'
-import { setupLayouts } from 'virtual:generated-layouts'
-import App from './App.vue'
 
-import type { UserModule } from './types'
+import App from './App.vue'
 
 import '@unocss/reset/tailwind.css'
 // your custom styles here
@@ -18,7 +18,7 @@ const routes = setupLayouts(generatedRoutes)
 export const createApp = ViteSSG(
   App,
   {
-    routes: setupLayouts(routes),
+    routes,
     base: import.meta.env.BASE_URL,
   },
   (ctx) => {

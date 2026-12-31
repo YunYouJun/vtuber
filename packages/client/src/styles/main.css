@@ -49,3 +49,21 @@ html.dark {
     hover:opacity-100 hover:(bg-black text-white);
   font-size: 0.9em;
 }
+
+.studio-back {
+  display: inline-flex;
+  margin: 26px auto;
+  padding: 9px 17px;
+  border-radius: 14px;
+  color: #7854ef;
+  background: #7854ef14;
+  font-weight: 600;
+}
+.studio-readme {
+  padding: 0 20px 50px;
+  overflow-wrap: anywhere;
+}
+.studio-readme img[src*="motion-replay"] {
+  border-radius: 20px;
+  box-shadow: 0 12px 30px #37217e12;
+}

@@ -56,12 +56,18 @@ export function useVtuber(options: VtuberOptions) {
   const loadModelProgress = ref<ProgressEvent<EventTarget>>()
 
   /* THREE.JS WORLD SETUP */
+  let disposed = false
   let currentVrm: VRM
 
   let scene: THREE.Scene
 
   function applyMotion(results: Landmarks, imageSize: { width: number, height: number }) {
-    animateVRM({ type: 'kalidokit', vrm: currentVrm, imageSize, results })
+    animateVRM({
+      type: 'kalidokit',
+      vrm: currentVrm,
+      imageSize,
+      results,
+    })
   }
 
   const drawMpResults = useStorage(`${storageKey}-draw-mp-results`, false)
@@ -86,6 +92,10 @@ export function useVtuber(options: VtuberOptions) {
 
   const vrm = useVrm()
   vrm.onLoad((value) => {
+    if (disposed) {
+      VRMUtils.deepDispose(value.scene)
+      return
+    }
     scene.add(value.scene)
     if (currentVrm) {
       mixer?.stopAllAction()
@@ -107,6 +117,15 @@ export function useVtuber(options: VtuberOptions) {
   })
 
   return {
+    view: three.view,
+    dispose() {
+      disposed = true
+      mixer?.stopAllAction()
+      if (currentVrm)
+        VRMUtils.deepDispose(currentVrm.scene)
+      three.dispose()
+      timer.dispose()
+    },
     drawMpResults,
     loadModelProgress,
     /**

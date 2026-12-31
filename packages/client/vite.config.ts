@@ -5,8 +5,6 @@ import LinkAttributes from 'markdown-it-link-attributes'
 import Prism from 'markdown-it-prism'
 import Unocss from 'unocss/vite'
 import AutoImport from 'unplugin-auto-import/vite'
-import IconsResolver from 'unplugin-icons/resolver'
-import Icons from 'unplugin-icons/vite'
 import Components from 'unplugin-vue-components/vite'
 
 import Markdown from 'unplugin-vue-markdown/vite'
@@ -15,30 +13,18 @@ import { defineConfig } from 'vite'
 import Inspect from 'vite-plugin-inspect'
 import Pages from 'vite-plugin-pages'
 import { VitePWA } from 'vite-plugin-pwa'
-import Layouts from 'vite-plugin-vue-layouts'
+import Layouts from 'vite-plugin-vue-layouts-next'
 
 const markdownWrapperClasses = 'prose prose-sm m-auto text-left'
 
 export default defineConfig({
   resolve: {
     alias: {
-      '~/': `${path.resolve(__dirname, 'src')}/`,
-      'vtuber/': `${path.resolve(__dirname, '../vtuber/src')}/`,
-      '@vtuber/shared': `${path.resolve(__dirname, '../shared/src')}/`,
+      '~/': `${path.resolve(import.meta.dirname, 'src')}/`,
+      'vtuber/': `${path.resolve(import.meta.dirname, '../vtuber/src')}/`,
+      '@vtuber/shared': `${path.resolve(import.meta.dirname, '../shared/src')}/`,
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        inlineDynamicImports: false,
-        manualChunks: {
-          ep: ['element-plus'],
-          three: ['three'],
-        },
-      },
-    },
-  },
-
   plugins: [
     Vue({
       include: [/\.vue$/, /\.md$/],
@@ -58,7 +44,9 @@ export default defineConfig({
         'vue',
         'vue-router',
         'vue-i18n',
-        '@vueuse/head',
+        {
+          '@unhead/vue': ['useHead'],
+        },
         '@vueuse/core',
       ],
       dts: 'src/auto-imports.d.ts',
@@ -72,22 +60,7 @@ export default defineConfig({
       // allow auto import and register components used in markdown
       include: [/\.vue$/, /\.vue\?vue/, /\.md$/],
 
-      // custom resolvers
-      resolvers: [
-        // auto import icons
-        // https://github.com/antfu/unplugin-icons
-        IconsResolver({
-          // componentPrefix: "",
-          // enabledCollections: ['carbon']
-        }),
-      ],
-
       dts: 'src/components.d.ts',
-    }),
-
-    // https://github.com/antfu/unplugin-icons
-    Icons({
-      autoInstall: true,
     }),
 
     // https://github.com/antfu/unocss
@@ -115,11 +88,25 @@ export default defineConfig({
     // https://github.com/antfu/vite-plugin-pwa
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'robots.txt', 'safari-pinned-tab.svg'],
+      workbox: {
+        // Only download the detector when the user starts tracking.
+        globIgnores: ['**/*.wasm'],
+        runtimeCaching: [
+          {
+            urlPattern: /\.wasm$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'vtuber-wasm',
+              expiration: { maxEntries: 2 },
+            },
+          },
+        ],
+      },
+      includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Vitesse',
-        short_name: 'Vitesse',
-        theme_color: '#ffffff',
+        name: 'Vtuber Studio',
+        short_name: 'Vtuber Studio',
+        theme_color: '#7254ea',
       },
     }),
 
@@ -127,7 +114,9 @@ export default defineConfig({
     VueI18n({
       runtimeOnly: true,
       compositionOnly: true,
-      include: [path.resolve(__dirname, 'locales/**')],
+      include: [
+        path.resolve(import.meta.dirname, 'locales/**'),
+      ],
     }),
 
     // https://github.com/antfu/vite-plugin-inspect
@@ -154,10 +143,10 @@ export default defineConfig({
       'vue',
       'vue-router',
       '@vueuse/core',
-      '@vueuse/head',
+      '@unhead/vue',
       'consola',
       'kalidokit',
     ],
-    exclude: ['vue-demi'],
+    exclude: ['@mediapipe/tasks-vision'],
   },
 })

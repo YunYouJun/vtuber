@@ -11,87 +11,95 @@ const lerp = (a: number, b: number, weight: number) => a + (b - a) * weight
 // Url to Live2D
 const modelUrl = 'https://cdn.jsdelivr.net/npm/@yunyoujun/live2d@1.0.0/小云.model3.json'
 
-let currentModel: Live2DModel<Cubism4InternalModel>
+function createRig(currentModel: Live2DModel<Cubism4InternalModel>) {
+  let face: Kalidokit.TFace | undefined
 
-let face: Kalidokit.TFace | undefined
+  function rigFace() {
+    if (!face || !currentModel.internalModel)
+      return
+    const result = face
+    const lerpAmount = 0.5
+    const coreModel = currentModel.internalModel.coreModel
+    coreModel.setParameterValueById(
+      'ParamEyeBallX',
+      lerp(result.pupil.x, coreModel.getParameterValueById('ParamEyeBallX'), lerpAmount),
+    )
+    coreModel.setParameterValueById(
+      'ParamEyeBallY',
+      lerp(result.pupil.y, coreModel.getParameterValueById('ParamEyeBallY'), lerpAmount),
+    )
 
-function rigFace() {
-  if (!face || !currentModel.internalModel)
-    return
-  const result = face
-  const lerpAmount = 0.5
-  const coreModel = currentModel.internalModel.coreModel
-  coreModel.setParameterValueById(
-    'ParamEyeBallX',
-    lerp(result.pupil.x, coreModel.getParameterValueById('ParamEyeBallX'), lerpAmount),
-  )
-  coreModel.setParameterValueById(
-    'ParamEyeBallY',
-    lerp(result.pupil.y, coreModel.getParameterValueById('ParamEyeBallY'), lerpAmount),
-  )
+    // X and Y axis rotations are swapped for Live2D parameters
+    // because it is a 2D system and KalidoKit is a 3D system
+    coreModel.setParameterValueById(
+      'ParamAngleX',
+      lerp(result.head.degrees.y, coreModel.getParameterValueById('ParamAngleX'), lerpAmount),
+    )
+    coreModel.setParameterValueById(
+      'ParamAngleY',
+      lerp(result.head.degrees.x, coreModel.getParameterValueById('ParamAngleY'), lerpAmount),
+    )
+    coreModel.setParameterValueById(
+      'ParamAngleZ',
+      lerp(result.head.degrees.z, coreModel.getParameterValueById('ParamAngleZ'), lerpAmount),
+    )
 
-  // X and Y axis rotations are swapped for Live2D parameters
-  // because it is a 2D system and KalidoKit is a 3D system
-  coreModel.setParameterValueById(
-    'ParamAngleX',
-    lerp(result.head.degrees.y, coreModel.getParameterValueById('ParamAngleX'), lerpAmount),
-  )
-  coreModel.setParameterValueById(
-    'ParamAngleY',
-    lerp(result.head.degrees.x, coreModel.getParameterValueById('ParamAngleY'), lerpAmount),
-  )
-  coreModel.setParameterValueById(
-    'ParamAngleZ',
-    lerp(result.head.degrees.z, coreModel.getParameterValueById('ParamAngleZ'), lerpAmount),
-  )
+    // update body params for models without head/body param sync
+    const dampener = 0.3
+    coreModel.setParameterValueById(
+      'ParamBodyAngleX',
+      lerp(result.head.degrees.y * dampener, coreModel.getParameterValueById('ParamBodyAngleX'), lerpAmount),
+    )
+    coreModel.setParameterValueById(
+      'ParamBodyAngleY',
+      lerp(result.head.degrees.x * dampener, coreModel.getParameterValueById('ParamBodyAngleY'), lerpAmount),
+    )
+    coreModel.setParameterValueById(
+      'ParamBodyAngleZ',
+      lerp(result.head.degrees.z * dampener, coreModel.getParameterValueById('ParamBodyAngleZ'), lerpAmount),
+    )
 
-  // update body params for models without head/body param sync
-  const dampener = 0.3
-  coreModel.setParameterValueById(
-    'ParamBodyAngleX',
-    lerp(result.head.degrees.y * dampener, coreModel.getParameterValueById('ParamBodyAngleX'), lerpAmount),
-  )
-  coreModel.setParameterValueById(
-    'ParamBodyAngleY',
-    lerp(result.head.degrees.x * dampener, coreModel.getParameterValueById('ParamBodyAngleY'), lerpAmount),
-  )
-  coreModel.setParameterValueById(
-    'ParamBodyAngleZ',
-    lerp(result.head.degrees.z * dampener, coreModel.getParameterValueById('ParamBodyAngleZ'), lerpAmount),
-  )
+    // Simple example without winking.
+    // Interpolate based on old blendshape, then stabilize blink with `Kalidokit` helper function.
+    const stabilizedEyes = Kalidokit.Face.stabilizeBlink(
+      {
+        l: lerp(result.eye.l, coreModel.getParameterValueById('ParamEyeLOpen'), 0.7),
+        r: lerp(result.eye.r, coreModel.getParameterValueById('ParamEyeROpen'), 0.7),
+      },
+      result.head.y,
+    )
+    // eye blink
+    coreModel.setParameterValueById('ParamEyeLOpen', stabilizedEyes.l)
+    coreModel.setParameterValueById('ParamEyeROpen', stabilizedEyes.r)
 
-  // Simple example without winking.
-  // Interpolate based on old blendshape, then stabilize blink with `Kalidokit` helper function.
-  const stabilizedEyes = Kalidokit.Face.stabilizeBlink(
-    {
-      l: lerp(result.eye.l, coreModel.getParameterValueById('ParamEyeLOpen'), 0.7),
-      r: lerp(result.eye.r, coreModel.getParameterValueById('ParamEyeROpen'), 0.7),
-    },
-    result.head.y,
-  )
-  // eye blink
-  coreModel.setParameterValueById('ParamEyeLOpen', stabilizedEyes.l)
-  coreModel.setParameterValueById('ParamEyeROpen', stabilizedEyes.r)
+    // mouth
+    coreModel.setParameterValueById(
+      'ParamMouthOpenY',
+      lerp(result.mouth.y, coreModel.getParameterValueById('ParamMouthOpenY'), 0.3),
+    )
+    // Adding 0.3 to ParamMouthForm to make default more of a "smile"
+    coreModel.setParameterValueById(
+      'ParamMouthForm',
+      0.3 + lerp(result.mouth.x, coreModel.getParameterValueById('ParamMouthForm'), 0.3),
+    )
+  }
 
-  // mouth
-  coreModel.setParameterValueById(
-    'ParamMouthOpenY',
-    lerp(result.mouth.y, coreModel.getParameterValueById('ParamMouthOpenY'), 0.3),
-  )
-  // Adding 0.3 to ParamMouthForm to make default more of a "smile"
-  coreModel.setParameterValueById(
-    'ParamMouthForm',
-    0.3 + lerp(result.mouth.x, coreModel.getParameterValueById('ParamMouthForm'), 0.3),
-  )
-}
+  function applyFace(points: Landmarks['faceLandmarks'], size?: MotionClip) {
+    if (!currentModel || !points)
+      return
+    face = Kalidokit.Face.solve(points, {
+      runtime: 'mediapipe',
+      ...size
+        ? {
+            imageSize: { width: size.width, height: size.height },
+          }
+        : {
+            video: getVideoElement(),
+          },
+    })
+  }
 
-export function applyFace(points: Landmarks['faceLandmarks'], size?: MotionClip) {
-  if (!currentModel || !points)
-    return
-  face = Kalidokit.Face.solve(points, {
-    runtime: 'mediapipe',
-    ...size ? { imageSize: { width: size.width, height: size.height } } : { video: getVideoElement() },
-  })
+  return { rigFace, applyFace }
 }
 
 export async function main() {
@@ -104,12 +112,14 @@ export async function main() {
     canvas: view,
     preference: 'webgl',
     autoStart: true,
+    // Cubism clears transparent pixels to white RGB, so composite straight alpha.
+    premultipliedAlpha: false,
     backgroundAlpha: 0,
-    backgroundColor: 0xFFFFFF,
+    backgroundColor: 0x000000,
     resizeTo: window,
   })
 
-  // load live2d model
+  let currentModel: Live2DModel<Cubism4InternalModel>
   try {
     currentModel = await Live2DModel.from(modelUrl, {
       ticker: app.ticker,
@@ -131,12 +141,18 @@ export async function main() {
   // Cubism binds WebGL textures directly, so Pixi cannot track their last use.
   for (const texture of model.textures)
     texture.source.autoGarbageCollect = false
+  const { rigFace, applyFace } = createRig(model)
   internal.eyeBlinkEnabled = false
   internal.on('afterMotionUpdate', rigFace)
-  currentModel.scale.set(Math.min(0.4, window.innerHeight / 2300, window.innerWidth / 1600))
+  function reset() {
+    const scale = Math.min(window.innerHeight / 1780, window.innerWidth / 1080)
+    model.scale.set(scale)
+    model.position.set(window.innerWidth / 2, window.innerHeight * 0.54 + scale * 990)
+  }
+  reset()
+  window.addEventListener('resize', reset)
   currentModel.eventMode = 'static'
   currentModel.anchor.set(0.5, 0.5)
-  currentModel.position.set(window.innerWidth * 0.5, window.innerHeight * 0.9)
 
   const offset = new PIXI.Point()
   let dragging = false
@@ -148,22 +164,45 @@ export async function main() {
   currentModel.on('pointerup', () => {
     dragging = false
   })
-  currentModel.on('pointermove', (e) => {
+  currentModel.on('pointerupoutside', () => {
+    dragging = false
+  })
+  currentModel.on('globalpointermove', (e) => {
     if (dragging)
       currentModel.position.set(e.global.x - offset.x, e.global.y - offset.y)
   })
 
   // Add mousewheel events to scale model
+  function scaleBy(factor: number) {
+    const ratio = clamp(model.scale.x * factor, 0.05, 5) / model.scale.x
+    model.position.set(
+      window.innerWidth / 2 + (model.x - window.innerWidth / 2) * ratio,
+      window.innerHeight / 2 + (model.y - window.innerHeight / 2) * ratio,
+    )
+    model.scale.set(model.scale.x * ratio)
+  }
   function zoom(e: WheelEvent) {
     e.preventDefault()
-    currentModel.scale.set(clamp(currentModel.scale.x + e.deltaY * -0.001, 0.05, 10))
+    scaleBy(Math.exp(-e.deltaY * 0.001))
   }
   view.addEventListener('wheel', zoom)
   app.stage.addChild(model)
-  return () => {
-    view.removeEventListener('wheel', zoom)
-    internal.off('afterMotionUpdate', rigFace)
-    app.destroy(false, { children: true, texture: true, textureSource: true })
-    face = undefined
+  return {
+    applyFace,
+    view(direction: number) {
+      if (!direction)
+        reset()
+      else
+        scaleBy(1.22 ** direction)
+    },
+    destroy() {
+      window.removeEventListener('resize', reset)
+      view.removeEventListener('wheel', zoom)
+      internal.off('afterMotionUpdate', rigFace)
+      // Detach the model while its ticker still exists.
+      app.stage.removeChild(model)
+      model.destroy({ children: true, texture: true, textureSource: true })
+      app.destroy()
+    },
   }
 }

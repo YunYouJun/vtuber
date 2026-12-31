@@ -1,9 +1,9 @@
-import { ViteSSG } from 'vite-ssg'
+import type { UserModule } from './types'
 import { setupLayouts } from 'virtual:generated-layouts'
 
-import { routes } from 'vue-router/auto-routes'
+import routes from 'virtual:generated-pages'
+import { ViteSSG } from 'vite-ssg'
 import App from './App.vue'
-import type { UserModule } from './types'
 
 import '@unocss/reset/tailwind.css'
 import './styles/main.css'

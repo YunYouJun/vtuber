@@ -1,15 +1,11 @@
 ---
-title: About
+title: 关于 Vtuber Studio
 ---
 
 <script lang="ts" setup>
 import ReadMe from '~/../../../README.md'
 </script>
 
-<div class="text-center">
-  <!-- You can use Vue components inside markdown -->
-  <i-carbon-dicom-overlay class="text-4xl -mb-6 m-auto" />
-  <h3>About</h3>
-</div>
+<RouterLink class="studio-back" to="/">← 返回工作室</RouterLink>
 
-<ReadMe class="p-2" />
+<ReadMe class="studio-readme" />

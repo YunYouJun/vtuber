@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import VueAboutMe from 'vue-about-me'
-import 'vue-about-me/style.css'
+import { VueAboutMe } from 'vue-about-me'
+import pkg from '~/../../../package.json'
 
 import { isDark } from '~/composables'
-import pkg from '~/../../../package.json'
+import 'vue-about-me/style.css'
 
 const copyright = {
   name: 'Vtuber',

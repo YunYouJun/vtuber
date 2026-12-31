@@ -1,6 +1,6 @@
 @forward 'vitepress-theme-you/src/vitepress/styles/vars.scss' with (
   $colors: (
-    'brand': #5186ec,
+    'brand': #704ee7,
   )
 );
 
@@ -8,7 +8,22 @@
   --vp-home-hero-name-color: transparent;
   --vp-home-hero-name-background: -webkit-linear-gradient(
     120deg,
-    #bd34fe,
-    #41d1ff
+    #6846df,
+    #9a79ff
   );
+}
+
+.VPHome .VPHero .image-src {
+  width: 92%;
+  max-width: 540px;
+  max-height: none;
+  border-radius: 22px;
+  box-shadow: 0 18px 48px #43229c20;
+}
+.VPHome .VPFeature {
+  border-radius: 20px;
+  transition: transform .2s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .VPHome .VPFeature:hover { transform: translateY(-4px); }
 }
