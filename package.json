@@ -1,7 +1,7 @@
 {
   "name": "@vtuber/monorepo",
   "private": true,
-  "packageManager": "pnpm@9.3.0",
+  "packageManager": "pnpm@9.15.9",
   "directories": {
     "doc": "docs"
   },
@@ -28,13 +28,17 @@
     "docs:dev": "pnpm -C docs dev",
     "docs:build": "pnpm -C docs build",
     "docs:serve": "pnpm -C docs serve",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "typecheck": "vue-tsc --noEmit && vue-tsc --noEmit -p packages/live2d && tsc --noEmit -p packages/vtuber",
+    "test": "node --test packages/vtuber/test/*.test.mjs",
+    "build:live2d": "pnpm -C packages/live2d build"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^2.21.1",
     "@unocss/eslint-plugin": "^0.61.0",
     "eslint": "^9.5.0",
     "eslint-plugin-format": "^0.1.2",
-    "typescript": "^5.4.5"
+    "typescript": "~5.9.3",
+    "vue-tsc": "~3.1.5"
   }
 }

@@ -30,9 +30,11 @@
     "@mediapipe/control_utils": "^0.6.1675466023",
     "@mediapipe/drawing_utils": "^0.3.1675466124",
     "@mediapipe/holistic": "^0.5.1675471629",
-    "@types/three": "^0.165.0",
+    "@types/three": "~0.140.0",
     "consola": "^3.2.3",
     "three": "0.140.2",
-    "tsup": "^8.1.0"
+    "tsup": "^8.1.0",
+    "vue": "^3.5.22",
+    "@vueuse/core": "^10.11.1"
   }
 }
