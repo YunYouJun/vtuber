@@ -2,6 +2,6 @@
 
 ## 关于打包
 
-使用 @mediapipe/holistic 本地开发一切顺利。
+两个应用都通过 Vite 打包 `@mediapipe/tasks-vision` 自带的 WASM 加载器和二进制文件。部署时请完整上传构建目录，让服务器按 `application/wasm` 返回 `.wasm` 文件。
 
-只是使用 Vite 打包的时候出现了问题。
+首次捕捉还会下载对应的 `.task` 模型。若模型加载失败，可在浏览器网络面板检查 `storage.googleapis.com` 是否可访问。回放已保存的 JSON 无需加载动作识别模型。

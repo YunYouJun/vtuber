@@ -1,9 +1,11 @@
+import type { VRM } from '@pixiv/three-vrm'
+import type { Landmarks } from '../motion'
+
+import { VRMHumanBoneName } from '@pixiv/three-vrm'
 import * as Kalidokit from 'kalidokit'
 import * as THREE from 'three'
 
-import type { VRM } from '@pixiv/three-vrm'
-import { VRMSchema } from '@pixiv/three-vrm'
-import type { Landmarks } from '../motion'
+export const vowels = { A: 'aa', I: 'ih', U: 'ou', E: 'ee', O: 'oh' } as const
 
 interface BaseAnimateVrmOptions {
   vrm: VRM
@@ -37,8 +39,8 @@ export function animateVRM(options: AnimateVrmOptions) {
     return
 
   // Animate Rotation Helper function
-  const rigRotation = (name: keyof typeof VRMSchema.HumanoidBoneName, rotation = { x: 0, y: 0, z: 0 }, dampener = 1, lerpAmount = 0.3) => {
-    const Part = vrm.humanoid?.getBoneNode(VRMSchema.HumanoidBoneName[name])
+  const rigRotation = (name: keyof typeof VRMHumanBoneName, rotation = { x: 0, y: 0, z: 0 }, dampener = 1, lerpAmount = 0.3) => {
+    const Part = vrm.humanoid.getNormalizedBoneNode(VRMHumanBoneName[name])
     if (!Part)
       return
 
@@ -51,8 +53,8 @@ export function animateVRM(options: AnimateVrmOptions) {
   }
 
   // Animate Position Helper Function
-  const rigPosition = (name: keyof typeof VRMSchema.HumanoidBoneName, position = { x: 0, y: 0, z: 0 }, dampener = 1, lerpAmount = 0.3) => {
-    const Part = vrm.humanoid?.getBoneNode(VRMSchema.HumanoidBoneName[name])
+  const rigPosition = (name: keyof typeof VRMHumanBoneName, position = { x: 0, y: 0, z: 0 }, dampener = 1, lerpAmount = 0.3) => {
+    const Part = vrm.humanoid.getNormalizedBoneNode(VRMHumanBoneName[name])
     if (!Part)
       return
 
@@ -65,48 +67,30 @@ export function animateVRM(options: AnimateVrmOptions) {
   const clamp = Kalidokit.Utils.clamp
   const lerp = (a: number, b: number | null, weight: number) => THREE.MathUtils.lerp(a, b ?? 0, weight)
 
-  const oldLookTarget = new THREE.Euler()
-
   const rigFace = (riggedFace: Kalidokit.TFace) => {
     if (!vrm)
       return
 
     rigRotation('Neck', riggedFace.head, 0.7)
 
-    // Blendshapes and Preset Name Schema
-    const Blendshape = vrm.blendShapeProxy
-    const PresetName = VRMSchema.BlendShapePresetName
-
-    if (!Blendshape)
-      return
-
-    // Simple example without winking. Interpolate based on old blendshape, then stabilize blink with `Kalidokit` helper function.
-    // for VRM, 1 is closed, 0 is open.
-    if (riggedFace.eye) {
-      riggedFace.eye.l = lerp(clamp(1 - riggedFace.eye.l, 0, 1), Blendshape.getValue(PresetName.Blink), 0.5)
-      riggedFace.eye.r = lerp(clamp(1 - riggedFace.eye.r, 0, 1), Blendshape.getValue(PresetName.Blink), 0.5)
-      riggedFace.eye = Kalidokit.Face.stabilizeBlink(riggedFace.eye, riggedFace.head.y)
-      Blendshape.setValue(PresetName.Blink, riggedFace.eye.l)
+    const expressions = vrm.expressionManager
+    if (expressions) {
+      const blink = expressions.getValue('blink')
+      const eyes = Kalidokit.Face.stabilizeBlink({
+        l: lerp(clamp(1 - riggedFace.eye.l, 0, 1), blink, 0.5),
+        r: lerp(clamp(1 - riggedFace.eye.r, 0, 1), blink, 0.5),
+      }, riggedFace.head.y)
+      expressions.setValue('blink', eyes.l)
+      for (const key of Object.keys(vowels) as (keyof typeof vowels)[]) {
+        const preset = vowels[key]
+        expressions.setValue(preset, lerp(riggedFace.mouth.shape[key], expressions.getValue(preset), 0.5))
+      }
     }
 
-    // Interpolate and set mouth blendshapes
-    Blendshape.setValue(PresetName.I, lerp(riggedFace.mouth.shape.I, Blendshape.getValue(PresetName.I), 0.5))
-    Blendshape.setValue(PresetName.A, lerp(riggedFace.mouth.shape.A, Blendshape.getValue(PresetName.A), 0.5))
-    Blendshape.setValue(PresetName.E, lerp(riggedFace.mouth.shape.E, Blendshape.getValue(PresetName.E), 0.5))
-    Blendshape.setValue(PresetName.O, lerp(riggedFace.mouth.shape.O, Blendshape.getValue(PresetName.O), 0.5))
-    Blendshape.setValue(PresetName.U, lerp(riggedFace.mouth.shape.U, Blendshape.getValue(PresetName.U), 0.5))
-
-    // PUPILS
-    // interpolate pupil and keep a copy of the value
-    if (riggedFace.pupil) {
-      const lookTarget = new THREE.Euler(
-        lerp(oldLookTarget.x, riggedFace.pupil.y, 0.4),
-        lerp(oldLookTarget.y, riggedFace.pupil.x, 0.4),
-        0,
-        'XYZ',
-      )
-      oldLookTarget.copy(lookTarget)
-      vrm.lookAt?.applyer?.lookAt(lookTarget)
+    if (vrm.lookAt && riggedFace.pupil) {
+      // three-vrm now expects gaze angles in degrees.
+      vrm.lookAt.yaw = lerp(vrm.lookAt.yaw, THREE.MathUtils.radToDeg(riggedFace.pupil.x), 0.4)
+      vrm.lookAt.pitch = lerp(vrm.lookAt.pitch, THREE.MathUtils.radToDeg(riggedFace.pupil.y), 0.4)
     }
   }
 
@@ -169,7 +153,7 @@ export function animateVRM(options: AnimateVrmOptions) {
         'Hips',
         {
           x: -riggedPose.Hips.worldPosition.x, // Reverse direction
-          y: riggedPose.Hips.worldPosition.y + 1, // Add a bit of height
+          y: riggedPose.Hips.worldPosition.y + (vrm.humanoid.normalizedRestPose.hips?.position?.[1] ?? 1),
           z: -riggedPose.Hips.worldPosition.z, // Reverse direction
         },
         1,
@@ -209,8 +193,8 @@ export function animateVRM(options: AnimateVrmOptions) {
     rigRotation('LeftMiddleProximal', riggedLeftHand.LeftMiddleProximal)
     rigRotation('LeftMiddleIntermediate', riggedLeftHand.LeftMiddleIntermediate)
     rigRotation('LeftMiddleDistal', riggedLeftHand.LeftMiddleDistal)
-    rigRotation('LeftThumbProximal', riggedLeftHand.LeftThumbProximal)
-    rigRotation('LeftThumbIntermediate', riggedLeftHand.LeftThumbIntermediate)
+    rigRotation('LeftThumbMetacarpal', riggedLeftHand.LeftThumbProximal)
+    rigRotation('LeftThumbProximal', riggedLeftHand.LeftThumbIntermediate)
     rigRotation('LeftThumbDistal', riggedLeftHand.LeftThumbDistal)
     rigRotation('LeftLittleProximal', riggedLeftHand.LeftLittleProximal)
     rigRotation('LeftLittleIntermediate', riggedLeftHand.LeftLittleIntermediate)
@@ -235,8 +219,8 @@ export function animateVRM(options: AnimateVrmOptions) {
     rigRotation('RightMiddleProximal', riggedRightHand.RightMiddleProximal)
     rigRotation('RightMiddleIntermediate', riggedRightHand.RightMiddleIntermediate)
     rigRotation('RightMiddleDistal', riggedRightHand.RightMiddleDistal)
-    rigRotation('RightThumbProximal', riggedRightHand.RightThumbProximal)
-    rigRotation('RightThumbIntermediate', riggedRightHand.RightThumbIntermediate)
+    rigRotation('RightThumbMetacarpal', riggedRightHand.RightThumbProximal)
+    rigRotation('RightThumbProximal', riggedRightHand.RightThumbIntermediate)
     rigRotation('RightThumbDistal', riggedRightHand.RightThumbDistal)
     rigRotation('RightLittleProximal', riggedRightHand.RightLittleProximal)
     rigRotation('RightLittleIntermediate', riggedRightHand.RightLittleIntermediate)

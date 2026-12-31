@@ -6,18 +6,7 @@ Realize Vtuber by Vue3 Composition API.
 pnpm add use-vtuber
 ```
 
-You need them to use Vue and VRM render.
-
-```bash
-pnpm add vue three @pixiv/three-vrm
-pnpm add -D @types/three
-```
-
-If you need motion capture, You also should install them.
-
-```bash
-pnpm add @mediapipe/holistic @mediapipe/camera_utils @mediapipe/drawing_utils
-```
+Use Vue 3 and VueUse with the workspace package. Three.js, three-vrm and MediaPipe Tasks Vision are runtime dependencies. The example apps serve the matching WASM files from the build. If you omit `visionWasm`, the Tasks resolver uses its default CDN.
 
 ## Usage
 

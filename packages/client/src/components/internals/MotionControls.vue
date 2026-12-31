@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { parseMotion, playMotion, snapshot } from 'vtuber'
 import type { MotionClip } from 'vtuber'
+import { parseMotion, playMotion, snapshot } from 'vtuber'
 import { useVtuberStore } from '~/stores/vtuber'
 import { useWebcamStore } from '~/stores/webcam'
 
@@ -71,6 +71,7 @@ async function capture(file?: File) {
   const { signal } = controller
   video.muted = true
   video.playsInline = true
+  let detector: Awaited<ReturnType<typeof instance.initHolistic>> | undefined
   status.value = '正在准备动作捕捉…'
   try {
     if (file) {
@@ -92,7 +93,7 @@ async function capture(file?: File) {
       if (!Number.isFinite(video.duration))
         throw new Error('视频时长无效')
     }
-    const detector = await instance.initHolistic()
+    detector = await instance.initHolistic()
     const size = { width: video.videoWidth, height: video.videoHeight }
     let start = 0
     let previous = -1
@@ -112,8 +113,9 @@ async function capture(file?: File) {
         if (video.currentTime <= previous)
           continue
       }
-      previous = video.currentTime
-      const points = await instance.detectFrame(detector, video)
+      // Seeking can round currentTime to a previously decoded frame.
+      previous = file ? i / 15 : video.currentTime
+      const points = await instance.detectFrame(detector, video, previous * 1000)
       if (signal.aborted)
         break
       if (file || recording.value) {
@@ -141,6 +143,7 @@ async function capture(file?: File) {
     recording.value = false
     clip = undefined
     mode.value = 'idle'
+    detector?.close()
   }
 }
 
@@ -164,10 +167,7 @@ async function selectFile(input: HTMLInputElement, isVideo: boolean) {
   }
 }
 
-onBeforeUnmount(() => {
-  stop()
-  store.instance?.disposeDetector()
-})
+onBeforeUnmount(stop)
 </script>
 
 <template>

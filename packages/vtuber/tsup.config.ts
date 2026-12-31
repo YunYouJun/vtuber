@@ -9,10 +9,10 @@ export default defineConfig({
     'esm',
     'cjs',
   ],
+  // Kalidokit's entry uses directory imports that native Node ESM cannot resolve.
+  noExternal: ['kalidokit'],
   external: [
-    '@mediapipe/holistic',
-    '@mediapipe/camera_utils',
-    '@mediapipe/drawing_utils',
+    '@mediapipe/tasks-vision',
     '@pixiv/three-vrm',
     'three',
     'vue',

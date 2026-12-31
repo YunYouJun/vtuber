@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { applyFace, main } from '~/utils/live2d'
+import { startCamera } from '~/utils/mediapipe'
 import { parseMotion, playMotion } from '../../../vtuber/src/motion'
-import { applyFace, main, startCamera } from '~/utils/live2d'
 
+let disposed = false
+let destroy: (() => void) | undefined
 const ready = ref(false)
 const busy = ref(false)
 const message = ref('')
@@ -19,10 +22,20 @@ async function run(file?: File) {
   busy.value = true
   try {
     if (!file) {
-      cancel.value = await startCamera()
+      const stopCamera = await startCamera(applyFace, (error) => {
+        message.value = error instanceof Error ? error.message : '捕捉失败'
+        cancel.value = undefined
+        busy.value = false
+      })
+      if (disposed)
+        stopCamera()
+      else
+        cancel.value = stopCamera
       return
     }
     const clip = parseMotion(await file.text())
+    if (disposed)
+      return
     if (!clip.frames.some(frame => frame.faceLandmarks))
       throw new Error('此动作没有面部关键点')
     cancel.value = playMotion(clip, frame => applyFace(frame.faceLandmarks, clip), stop)
@@ -43,14 +56,21 @@ function importMotion() {
 
 onMounted(async () => {
   try {
-    await main()
-    ready.value = true
+    destroy = await main()
+    if (disposed)
+      destroy()
+    else
+      ready.value = true
   }
   catch {
     message.value = 'Live2D 模型加载失败，请检查网络后刷新'
   }
 })
-onBeforeUnmount(stop)
+onBeforeUnmount(() => {
+  disposed = true
+  stop()
+  destroy?.()
+})
 </script>
 
 <template>
@@ -69,7 +89,7 @@ onBeforeUnmount(stop)
     </template>
     <span role="status">{{ message }}</span>
   </div>
-  <video class="input_video" width="1280px" height="720px" />
+  <video muted playsinline class="input_video" width="1280px" height="720px" />
   <div class="preview">
     <canvas class="guides" />
     <section>
@@ -184,8 +204,8 @@ section {
 p {
   color: white;
   padding: 8px 16px;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue',
+    sans-serif;
   margin: 0;
 }
 .preview a {

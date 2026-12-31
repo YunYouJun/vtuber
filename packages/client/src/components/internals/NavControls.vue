@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { useVtuberStore } from '~/stores/vtuber'
-import { useWebcamStore } from '~/stores/webcam'
 import { isDark, toggleDark } from '~/composables'
 import { useAppStore } from '~/stores/app'
+import { useVtuberStore } from '~/stores/vtuber'
+import { useWebcamStore } from '~/stores/webcam'
 
 withDefaults(defineProps<{
   persist: boolean
@@ -60,7 +60,7 @@ function togglePictureInPicture() {
 
 <template>
   <div
-    class="fixed bottom-0 left-0 w-full shadow-dark-900 transition duration-300 hover:(bg-gray-200 bg-opacity-50 opacity-100)"
+    class="fixed bottom-0 left-0 z-20 w-full shadow-dark-900 transition duration-300 hover:(bg-gray-200 bg-opacity-50 opacity-100)"
     :class="persist ? 'opacity-100' : 'opacity-0'"
   >
     <nav class="flex flex-col shadow-xl">

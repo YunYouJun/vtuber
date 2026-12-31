@@ -1,6 +1,6 @@
-import consola from 'consola'
+import type { VRM } from '@pixiv/three-vrm'
+import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm'
 import { createEventHook } from '@vueuse/core'
-import { VRM, VRMUtils } from '@pixiv/three-vrm'
 
 export * from './animate'
 
@@ -11,49 +11,24 @@ export function useVrm() {
   return {
     onLoad: loadEvent.on,
     onProgress: progressEvent.on,
-    /**
-     * VRM 模型链接
-     */
     async load(url: string) {
-      // Import Character VRM
-      const { GLTFLoader } = await import(
-        'three/examples/jsm/loaders/GLTFLoader.js'
-      )
-
-      // @TODO: abort wrapper
-      return new Promise((resolve, reject) => {
-        const loader = new GLTFLoader()
-        loader.crossOrigin = 'anonymous'
-        // Import model from URL, add your own model here
-        consola.info(`加载模型：${url}`)
-        loader.load(
-          url,
-
-          (gltf) => {
-            VRMUtils.removeUnnecessaryJoints(gltf.scene)
-            VRM.from(gltf).then((value) => {
-              loadEvent.trigger(value)
-              resolve(true)
-            })
-          },
-
-          (progress) => {
-            progressEvent.trigger(progress)
-          },
-
-          (error) => {
-            progressEvent.trigger(
-              new ProgressEvent('error', {
-                lengthComputable: true,
-                loaded: 0,
-                total: 1,
-              }),
-            )
-            console.error(error)
-            reject(error)
-          },
-        )
-      })
+      const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
+      const loader = new GLTFLoader()
+      loader.register(parser => new VRMLoaderPlugin(parser))
+      try {
+        const gltf = await loader.loadAsync(url, progress => progressEvent.trigger(progress))
+        const vrm: VRM | undefined = gltf.userData.vrm
+        if (!vrm)
+          throw new Error('文件中没有 VRM 模型')
+        VRMUtils.combineSkeletons(vrm.scene)
+        VRMUtils.rotateVRM0(vrm)
+        await loadEvent.trigger(vrm)
+        return vrm
+      }
+      catch (error) {
+        await progressEvent.trigger(new ProgressEvent('error'))
+        throw error
+      }
     },
   }
 }

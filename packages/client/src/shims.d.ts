@@ -2,7 +2,7 @@ declare interface Window {
   // extend the window
 }
 
-// with vite-plugin-md, markdowns can be treat as Vue components
+// unplugin-vue-markdown compiles Markdown files to Vue components
 declare module '*.md' {
   import type { ComponentOptions } from 'vue'
 

@@ -18,8 +18,14 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm test
       - run: pnpm typecheck
+      - run: pnpm -C packages/vtuber build
+      - name: Load both library entry points
+        working-directory: packages/vtuber
+        run: |
+          node --input-type=commonjs -e "require('use-vtuber')"
+          node --input-type=module -e "import 'use-vtuber'"
       - run: pnpm build:client
       - run: pnpm build:live2d

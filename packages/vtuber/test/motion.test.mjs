@@ -8,15 +8,26 @@ const face = Array.from({ length: 478 }, () => ({ x: 1, y: 0, z: 0 }))
 const header = { format: 'vtuber/landmarks@1', width: 640, height: 480 }
 const frame = { timeMs: 0, faceLandmarks: face }
 
-it('round trip without video, private names or references to solver inputs', () => {
-  for (const field of ['poseWorldLandmarks', 'ea', 'za']) {
-    const points = fromHolistic({ [field]: pose, poseLandmarks: pose, image: 'private' })
-    const json = JSON.stringify({ ...header, frames: [{ timeMs: 0, ...points }] })
-    points.poseLandmarks[0].x = -1
-    assert.equal(pose[0].x, 0)
-    assert.ok(!json.includes('private'))
-    assert.deepEqual(parseMotion(json).frames[0].poseWorldLandmarks, pose)
+it('flattens Tasks results, isolates mutations and preserves the v1 file layout', () => {
+  const results = {
+    poseLandmarks: [pose],
+    poseWorldLandmarks: [pose],
+    faceLandmarks: [face, face],
+    leftHandLandmarks: [pose.slice(0, 21)],
+    rightHandLandmarks: [],
+    image: 'private',
   }
+  const points = fromHolistic(results)
+  const json = JSON.stringify({ ...header, frames: [{ timeMs: 0, ...points }] })
+  points.poseLandmarks[0].x = -1
+  assert.equal(pose[0].x, 0)
+  assert.ok(!json.includes('private'))
+  const stored = parseMotion(json).frames[0]
+  assert.deepEqual(stored.poseWorldLandmarks, pose)
+  assert.deepEqual(stored.faceLandmarks, face)
+  assert.equal(stored.leftHandLandmarks.length, 21)
+  assert.equal(stored.rightHandLandmarks, undefined)
+  assert.equal(fromHolistic({ ...results, poseWorldLandmarks: [] }).poseLandmarks, undefined)
 })
 
 it('reject incompatible formats, bad times and malformed landmark data', () => {

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
-import { useVtuber } from 'vtuber'
-import { isDev } from '@vtuber/shared'
 import { ProgressIndicator, ProgressRoot } from 'radix-vue'
-import { useWebcamStore } from '~/stores/webcam'
-import { useVtuberStore } from '~/stores/vtuber'
+import { useVtuber } from 'vtuber'
 import { useAppStore } from '~/stores/app'
+import { useVtuberStore } from '~/stores/vtuber'
+import { useWebcamStore } from '~/stores/webcam'
 import { checkModelFormat } from '~/utils/vrm'
+import { visionWasm } from '../../../shared/src/vision'
 
 const app = useAppStore()
 
@@ -20,18 +20,6 @@ useHead({
     name: 'description',
     content: '3D Vtuber Base on kalidokit & mediapipe',
   }],
-  script: !isDev
-    ? [
-        {
-          src: 'https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/holistic.js',
-          crossorigin: 'anonymous',
-        },
-        {
-          src: 'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js',
-          crossorigin: 'anonymous',
-        },
-      ]
-    : [],
 })
 
 const mpCanvasRef = ref<HTMLCanvasElement>()
@@ -44,7 +32,7 @@ const vtuber = useVtuber({
   mpCanvasRef,
   vrmCanvasRef,
   videoRef,
-  cdn: !isDev,
+  visionWasm,
 })
 
 vtbStore.setInstance(vtuber)

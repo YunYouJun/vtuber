@@ -39,4 +39,4 @@
 
 ## 新的开始
 
-使用 Vue3 Compostion API + kalidokit + @mediapipe/holistic 进行重构。
+使用 Vue 3 Composition API + Kalidokit + @mediapipe/tasks-vision 进行重构。

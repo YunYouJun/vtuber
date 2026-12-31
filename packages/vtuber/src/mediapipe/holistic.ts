@@ -1,31 +1,11 @@
-import type * as m from '@mediapipe/holistic'
-// import * as mpHolistic from '@mediapipe/holistic'
-// import * as mpHolistic from '../../node_modules/@mediapipe/holistic/holistic.js'
+import type { WasmFileset } from '@mediapipe/tasks-vision'
 
-export async function useHolistic(options: {
-  cdn?: boolean
-} = { cdn: false }) {
-  let mpHolistic: typeof m
-  if (options.cdn)
-    mpHolistic = window as any
-  else
-    mpHolistic = (await import('@mediapipe/holistic')).default
-
-  const config: m.HolisticConfig = {
-    locateFile: (file) => {
-      return options.cdn
-        ? `https://cdn.jsdelivr.net/npm/@mediapipe/holistic@${mpHolistic.VERSION}/${file}`
-        : `node_modules/@mediapipe/holistic/${file}`
+export async function useHolistic(wasm?: WasmFileset) {
+  const { FilesetResolver, HolisticLandmarker } = await import('@mediapipe/tasks-vision')
+  return HolisticLandmarker.createFromOptions(wasm ?? await FilesetResolver.forVisionTasks(), {
+    baseOptions: {
+      modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/1/holistic_landmarker.task',
     },
-  }
-
-  const holistic = new mpHolistic.Holistic(config)
-  holistic.setOptions({
-    modelComplexity: 1,
-    smoothLandmarks: true,
-    minDetectionConfidence: 0.7,
-    minTrackingConfidence: 0.7,
-    refineFaceLandmarks: true,
+    runningMode: 'VIDEO',
   })
-  return holistic
 }

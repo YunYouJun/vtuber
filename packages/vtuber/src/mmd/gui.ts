@@ -1,17 +1,15 @@
-import type { MMDAnimationHelper } from 'three/examples/jsm/animation/MMDAnimationHelper.js'
-import type { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
-import type { CCDIKHelper } from 'three/examples/jsm/animation/CCDIKSolver'
-import type {
-  MMDPhysicsHelper,
-} from 'three/examples/jsm/animation/MMDPhysics'
-import { isDev } from '@vtuber/shared'
-import { ASSETS } from 'vtuber/utils/cdn'
+import type { Object3D } from 'three'
 
 /**
  * GUI
  */
-export async function initGui(helper: MMDAnimationHelper, effect: OutlineEffect, ikHelper: CCDIKHelper | undefined, physicsHelper: MMDPhysicsHelper | undefined) {
-  const { GUI } = await import(/* @vite-ignore */isDev ? 'three/examples/jsm/libs/lil-gui.module.min' : ASSETS.GUI.cdn)
+export async function initGui(
+  helper: { enable: (name: 'animation' | 'ik' | 'physics', enabled: boolean) => void },
+  effect: { enabled: boolean },
+  ikHelper?: Object3D,
+  physicsHelper?: Object3D,
+) {
+  const { GUI } = await import('three/examples/jsm/libs/lil-gui.module.min.js')
 
   const params = {
     animation: true,
@@ -22,10 +20,7 @@ export async function initGui(helper: MMDAnimationHelper, effect: OutlineEffect,
     showRigidBodies: false,
   }
 
-  GUI.TEXT_OPEN = '打开控制面板'
-  GUI.TEXT_CLOSED = '关闭控制面板'
-
-  const gui = new GUI()
+  const gui = new GUI({ title: '控制面板' })
 
   gui
     .add(params, 'animation')

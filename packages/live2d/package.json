@@ -14,6 +14,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@jannchie/pixi-live2d-display": "1.4.0",
+    "@mediapipe/tasks-vision": "1.5.0",
     "@unocss/reset": "^0.61.0",
     "@vueuse/core": "^10.11.1",
     "@vueuse/head": "^2.0.0",
@@ -25,7 +27,7 @@
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^2.21.1",
+    "@antfu/eslint-config": "3.16.0",
     "@iconify-json/carbon": "^1.1.35",
     "@intlify/unplugin-vue-i18n": "^4.0.0",
     "@shikijs/markdown-it": "^1.7.0",
@@ -33,14 +35,12 @@
     "@types/nprogress": "^0.2.3",
     "@vitejs/plugin-vue": "^5.2.4",
     "@vue/test-utils": "^2.4.6",
-    "critters": "^0.0.22",
     "cross-env": "^7.0.3",
-    "eslint": "^9.5.0",
+    "eslint": "9.39.2",
     "https-localhost": "^4.7.1",
     "kalidokit": "1.1.5",
     "markdown-it-link-attributes": "^4.0.1",
-    "pixi-live2d-display": "^0.4.0",
-    "pixi.js": "7.4.3",
+    "pixi.js": "8.24.0",
     "sass": "^1.77.6",
     "shiki": "^1.7.0",
     "typescript": "~5.9.3",
@@ -57,9 +57,6 @@
     "vite-ssg": "^0.23.7",
     "vite-ssg-sitemap": "^0.7.1",
     "vitest": "^1.6.0",
-    "vue-tsc": "~3.1.5",
-    "@mediapipe/camera_utils": "0.3.1675466862",
-    "@mediapipe/drawing_utils": "0.3.1675466124",
-    "@mediapipe/face_mesh": "0.4.1633559619"
+    "vue-tsc": "~3.1.5"
   }
 }

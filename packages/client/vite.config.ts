@@ -1,21 +1,21 @@
 import path from 'node:path'
-import { defineConfig } from 'vite'
-import Vue from '@vitejs/plugin-vue'
-import Pages from 'vite-plugin-pages'
-import Layouts from 'vite-plugin-vue-layouts'
-import Icons from 'unplugin-icons/vite'
-import IconsResolver from 'unplugin-icons/resolver'
-import Components from 'unplugin-vue-components/vite'
-import AutoImport from 'unplugin-auto-import/vite'
-import Markdown from 'vite-plugin-md'
-
-import Unocss from 'unocss/vite'
-
-import { VitePWA } from 'vite-plugin-pwa'
 import VueI18n from '@intlify/unplugin-vue-i18n/vite'
-import Inspect from 'vite-plugin-inspect'
-import Prism from 'markdown-it-prism'
+import Vue from '@vitejs/plugin-vue'
 import LinkAttributes from 'markdown-it-link-attributes'
+import Prism from 'markdown-it-prism'
+import Unocss from 'unocss/vite'
+import AutoImport from 'unplugin-auto-import/vite'
+import IconsResolver from 'unplugin-icons/resolver'
+import Icons from 'unplugin-icons/vite'
+import Components from 'unplugin-vue-components/vite'
+
+import Markdown from 'unplugin-vue-markdown/vite'
+
+import { defineConfig } from 'vite'
+import Inspect from 'vite-plugin-inspect'
+import Pages from 'vite-plugin-pages'
+import { VitePWA } from 'vite-plugin-pwa'
+import Layouts from 'vite-plugin-vue-layouts'
 
 const markdownWrapperClasses = 'prose prose-sm m-auto text-left'
 
@@ -29,19 +29,11 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      // use cdn online
-      external: [
-        '@mediapipe/holistic',
-        '@mediapipe/camera_utils',
-        '@mediapipe/drawing_utils',
-      ],
       output: {
         inlineDynamicImports: false,
         manualChunks: {
           ep: ['element-plus'],
           three: ['three'],
-          // camera: ['@mediapipe/camera_utils'],
-          // draw: ['@mediapipe/drawing_utils'],
         },
       },
     },
@@ -102,9 +94,9 @@ export default defineConfig({
     // see uno.config.ts for config
     Unocss(),
 
-    // https://github.com/antfu/vite-plugin-md
-    // Don't need this? Try vitesse-lite: https://github.com/antfu/vitesse-lite
     Markdown({
+      // Vue handles the generated .md?vue&type=script subrequests.
+      include: /\.md$/,
       wrapperClasses: markdownWrapperClasses,
       headEnabled: true,
       markdownItSetup(md) {

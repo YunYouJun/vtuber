@@ -1,4 +1,4 @@
-interface Point {
+export interface Point {
   x: number
   y: number
   z: number
@@ -23,12 +23,19 @@ export interface MotionClip {
   frames: (Landmarks & { timeMs: number })[]
 }
 
-// Older Holistic builds minify the world landmark field. Keep aliases out of the file format.
-export function fromHolistic(results: Landmarks & { ea?: Point[], za?: Point[] }): Landmarks {
-  return snapshot({
-    ...results,
-    poseWorldLandmarks: results.poseWorldLandmarks ?? results.za ?? results.ea,
-  })
+// Tasks groups each channel by person. Keep the v1 single-person clip layout.
+export function fromHolistic(results: Record<Channel, Point[][]>): Landmarks {
+  const frame: Landmarks = {}
+  for (const key of channels) {
+    const points = results[key][0]
+    if (points?.length)
+      frame[key] = points
+  }
+  if (!frame.poseLandmarks || !frame.poseWorldLandmarks) {
+    delete frame.poseLandmarks
+    delete frame.poseWorldLandmarks
+  }
+  return snapshot(frame)
 }
 
 // Copy only numeric landmarks before solvers modify them in place.
@@ -61,7 +68,7 @@ export function parseMotion(json: string): MotionClip {
         continue
       if (!Array.isArray(points) || !counts[key].includes(points.length)
         || !points.every(p => p && [p.x, p.y, p.z].every(Number.isFinite)
-        && (p.visibility === undefined || Number.isFinite(p.visibility)))) {
+          && (p.visibility === undefined || Number.isFinite(p.visibility)))) {
         throw new Error(`无效关键点 ${key}`)
       }
       detected = true

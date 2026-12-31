@@ -1,26 +1,23 @@
-import { ref, unref } from 'vue'
-import consola from 'consola'
-import * as THREE from 'three'
+import type { HolisticLandmarker, WasmFileset } from '@mediapipe/tasks-vision'
 import type { VRM } from '@pixiv/three-vrm'
-
-import { useStorage } from '@vueuse/core'
-import type { MaybeRef } from '@vueuse/shared'
-
-import type * as mpHolistic from '@mediapipe/holistic'
-
-import { VRMSchema } from '@pixiv/three-vrm'
-import type { Landmarks } from './motion'
-import { fromHolistic } from './motion'
-import { drawResults, useHolistic } from './mediapipe'
-import { animateVRM, useVrm } from './vrm'
-import { useThree } from './three'
+import type { MaybeRef } from 'vue'
 import type { ParsedLipTracksData } from './lip/parse'
 
+import type { Landmarks } from './motion'
+import { VRMUtils } from '@pixiv/three-vrm'
+
+import { useStorage } from '@vueuse/core'
+
+import consola from 'consola'
+import * as THREE from 'three'
+import { ref, unref } from 'vue'
+import { useHolistic } from './mediapipe'
+import { fromHolistic } from './motion'
+import { useThree } from './three'
+import { animateVRM, useVrm, vowels } from './vrm'
+
 export interface VtuberOptions {
-  /**
-   * 是否使用 CDN
-   */
-  cdn?: boolean
+  visionWasm?: WasmFileset
   /**
    * 初始化时使用的 VRM 模型链接
    */
@@ -63,8 +60,6 @@ export function useVtuber(options: VtuberOptions) {
 
   let scene: THREE.Scene
 
-  let holistic: Promise<mpHolistic.Holistic> | undefined
-
   function applyMotion(results: Landmarks, imageSize: { width: number, height: number }) {
     animateVRM({ type: 'kalidokit', vrm: currentVrm, imageSize, results })
   }
@@ -73,12 +68,13 @@ export function useVtuber(options: VtuberOptions) {
 
   const three = useThree(vrmCanvasRef)
   // Main Render Loop
-  const clock = new THREE.Clock()
+  const timer = new THREE.Timer()
 
-  let mixer: THREE.AnimationMixer
+  let mixer: THREE.AnimationMixer | undefined
 
   three.onAnimate(() => {
-    const delta = clock.getDelta()
+    timer.update()
+    const delta = timer.getDelta()
     if (mixer)
       mixer.update(delta)
 
@@ -91,10 +87,13 @@ export function useVtuber(options: VtuberOptions) {
   const vrm = useVrm()
   vrm.onLoad((value) => {
     scene.add(value.scene)
-    if (currentVrm)
+    if (currentVrm) {
+      mixer?.stopAllAction()
+      mixer = undefined
       scene.remove(currentVrm.scene)
+      VRMUtils.deepDispose(currentVrm.scene)
+    }
     currentVrm = value
-    currentVrm.scene.rotation.y = Math.PI // Rotate model 180deg to face camera
   })
   vrm.onProgress((progress) => {
     loadModelProgress.value = progress
@@ -135,76 +134,34 @@ export function useVtuber(options: VtuberOptions) {
      * @param data
      */
     playCustomAnimation(data: ParsedLipTracksData) {
-      const animateLip = (vrm: VRM) => {
-        if (!vrm.blendShapeProxy)
-          return
-
-        function generateLipTrack(name: 'A' | 'I' | 'O' | 'U' | 'E') {
-          const trackName = vrm.blendShapeProxy!.getBlendShapeTrackName(VRMSchema.BlendShapePresetName[name])
-
-          const lipTrack = new THREE.NumberKeyframeTrack(
-            trackName!,
-            data.times,
-            data.tracks[name],
-          )
-
-          return lipTrack
-        }
-
-        const lipATrack = generateLipTrack('A')
-        const lipITrack = generateLipTrack('I')
-        const lipOTrack = generateLipTrack('O')
-        const lipUTrack = generateLipTrack('U')
-        const lipETrack = generateLipTrack('E')
-
-        const clip = new THREE.AnimationClip(
-          'lip', // name
-          data.times[data.times.length - 1], // duration
-          [lipATrack, lipITrack, lipOTrack, lipUTrack, lipETrack], // tracks
-        )
-
-        mixer = new THREE.AnimationMixer(vrm.scene)
-        const action = mixer.clipAction(clip)
-        action.setLoop(THREE.LoopOnce, 0)
-        action.play()
+      const expressions = currentVrm?.expressionManager
+      if (!expressions || !data.times.length)
+        return
+      const tracks: THREE.NumberKeyframeTrack[] = []
+      for (const key of Object.keys(vowels) as (keyof typeof vowels)[]) {
+        const name = expressions.getExpressionTrackName(vowels[key])
+        if (name)
+          tracks.push(new THREE.NumberKeyframeTrack(name, data.times, data.tracks[key]))
       }
-
-      animateLip(currentVrm)
+      if (!tracks.length)
+        return
+      mixer?.stopAllAction()
+      mixer = new THREE.AnimationMixer(currentVrm.scene)
+      mixer.clipAction(new THREE.AnimationClip('lip', -1, tracks)).setLoop(THREE.LoopOnce, 1).play()
     },
 
     applyMotion,
     cameraVideo: () => unref(videoRef),
+    initHolistic: () => useHolistic(options.visionWasm),
 
-    async initHolistic() {
-      holistic ??= useHolistic({ cdn: options.cdn })
-      try {
-        const detector = await holistic
-        detector.reset()
-        return detector
+    async detectFrame(detector: HolisticLandmarker, video: HTMLVideoElement, timeMs: number) {
+      const results = detector.detectForVideo(video, timeMs)
+      const canvas = unref(mpCanvasRef)
+      if (canvas && drawMpResults.value && video === unref(videoRef)) {
+        const { drawResults } = await import('./mediapipe/draw')
+        drawResults(canvas, video, results)
       }
-      catch (error) {
-        holistic = undefined
-        throw error
-      }
-    },
-
-    async detectFrame(detector: mpHolistic.Holistic, video = unref(videoRef)) {
-      if (!video)
-        throw new Error('视频未就绪')
-      let points: Landmarks = {}
-      detector.onResults((results) => {
-        const canvas = unref(mpCanvasRef)
-        if (canvas && drawMpResults.value && video === unref(videoRef))
-          drawResults(canvas, video, results, options.cdn)
-        points = fromHolistic(results)
-      })
-      await detector.send({ image: video })
-      return points
-    },
-
-    async disposeDetector() {
-      const detector = await holistic
-      await detector?.close()
+      return fromHolistic(results)
     },
   }
 }
