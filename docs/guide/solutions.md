@@ -6,8 +6,8 @@
 
 （为什么不说 Windows？因为大部分的直播解决方案其实都是基于 Windows，很多捕捉软件也是只有 Windows 可以用。）
 
-首先我使用 [kalidokit](https://github.com/yeemachine/kalidokit/) + [@mediapipe/holistic](https://github.com/google/mediapipe) 搭建了一个基于 Web 端的 Vtuber 应用。
-具体开发笔记可见本文档其他部分。
+首先我使用 [kalidokit](https://github.com/yeemachine/kalidokit/) + [@mediapipe/tasks-vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 搭建了一个基于 Web 端的 Vtuber 应用。
+具体操作见[录制与回放](./extensions.md)。
 
 实际上 kalidokit 对应也提供了 [kalidoface](https://3d.kalidoface.com/) 网站，用户可以自由上传 VRM 模型，来使用其进行捕捉直播。
 可惜其网站的代码尚未开源，因此无法基于此进行更多的自定义，但我们可以使用其开源的 kalidokit 来实现捕捉后的数据与模型骨骼的映射，来任意自定义自己想要的功能。

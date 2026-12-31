@@ -7,8 +7,8 @@ import { baseConfig } from '../node_modules/vitepress-theme-you/src/config'
 export default defineConfig({
   extends: baseConfig,
 
-  title: 'Docs for Vtuber',
-  description: '从一开始的 Vtuber',
+  title: 'Vtuber',
+  description: '在浏览器里捕捉动作，用 VRM 和 Live2D 回放',
 
   themeConfig: {
     logo: {
@@ -16,7 +16,7 @@ export default defineConfig({
       dark: '/favicon.dark.svg',
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/YunYouJun/vitepress-theme-you' },
+      { icon: 'github', link: 'https://github.com/YunYouJun/vtuber' },
     ],
 
     // iconClass: 'i-ri-ghost-line',
@@ -53,9 +53,9 @@ function getGuideSidebar(): DefaultTheme.SidebarItem[] {
       text: '指南',
       items: [
         { text: 'Why Web VTuber?', link: '/guide/index' },
-        { text: '开始', link: '/guide/start' },
+        { text: '录制与回放', link: '/guide/extensions' },
         { text: 'VRM', link: '/guide/vrm' },
-        { text: '扩展功能', link: '/guide/extensions' },
+        { text: '早期实验 · 68 点人脸识别', link: '/guide/start' },
         { text: '参考', link: '/guide/ref' },
         { text: '细节', link: '/guide/details' },
         { text: '解决方案', link: '/guide/solutions' },

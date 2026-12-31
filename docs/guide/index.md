@@ -6,7 +6,11 @@
 
 [![GitHub deployments](https://img.shields.io/github/deployments/YunYouJun/vtuber/production?label=vercel&logo=vercel&logoColor=white)](https://vercel.com/yunyoujun/vtuber)
 
-这里有个 [在线示例](https://vtuber.yunyoujun.cn)，会随着文档的内容更新而不断延伸下去，但是不得不承认线上还是挺卡的。
+想先试试效果？打开 [VRM 在线示例](https://vtuber.yunyoujun.cn)，选择「从视频提取动作」，再把下载的 `motion.json` 导回页面。详细步骤见[录制与回放](./extensions.md)。
+
+![同一段面部动作分别驱动 VRM 和 Live2D，中央显示关键点](/images/motion-replay.webp)
+
+*左侧为 Alicia Solid，右侧为小云。为便于比较，两个客户端的渲染结果在这里并排慢放。*
 
 ## 前言
 
@@ -29,14 +33,8 @@
 首先造轮子，得确认它当前尽可能是是独一无二的，才是有意义的，我打算将其定位至浏览器端，以实现真正意义上的跨平台。
 理想情况为部署后，任意机器打开浏览器页面即可尝试粗略的效果，而无须配置安装各类环境。
 
-即通过 WebRTC 读取视频、Tensorflow.js 捕捉特征点、映射到 Live2D Web，最后通过 OBS 加载浏览器资源实现直播。（~~总感觉有很多坑要踩~~）
+## 现在如何实现
 
-> 因为技术力有限，本仓库主要用于记录学习尝试中的过程，但不保证一定能实现预想中的目标。（~~勿谓言之不预也~~）
+浏览器通过摄像头或本地视频读取画面。MediaPipe Tasks Vision 找出关键点，Kalidokit 把关键点转换成头部转角、嘴形和骨骼姿态。VRM 由 Three.js 和 three-vrm 渲染，Live2D 由 PixiJS 8 和 Cubism 渲染。
 
-## 旧版
-
-> [开始](./start.md)
-
-## 新的开始
-
-使用 Vue 3 Composition API + Kalidokit + @mediapipe/tasks-vision 进行重构。
+导出时保存的是关键点和时间戳。这样，同一份文件就可以交给不同的角色重新解算。想了解最初如何用 68 个点算出头部角度，可以继续读[早期实验](./start.md)。

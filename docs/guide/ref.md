@@ -9,8 +9,7 @@
 
 ## MediaPipe
 
-- [mediapipe](https://google.github.io/mediapipe/getting_started/javascript.html)
-- [MediaPipe Holistic](https://google.github.io/mediapipe/solutions/holistic): 全身识别
+- [MediaPipe Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 提供 Holistic Landmarker 和 Face Landmarker。
 - [kalidokit](https://github.com/yeemachine/kalidokit): 在我冥思苦想如何结合 mediapipe 的时候找到了这个玩意儿
 
 ## 其他有趣可以参考的东西

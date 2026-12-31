@@ -1,12 +1,7 @@
-# 起步
+# 早期实验 · 68 点人脸识别
 
-::: warning
-
-由于 face-api.js 已经有一段时间没有活跃更新了，而谷歌推出的 [mediapipe](https://github.com/google/mediapipe) 除了可以跨平台地检测人脸，甚至还可以检测身体动作等。
-这无疑是我们更想要的东西，所以此后将会从 face-api.js 迁移为使用 [mediapipe/Holistic](https://google.github.io/mediapipe/solutions/holistic)。
-
-此部分内容将会被废弃。
-
+::: info 历史记录
+这里保留了最初使用 face-api.js 的实验和动图。当前版本已改用 MediaPipe Tasks Vision，使用方法见[录制与回放](./extensions.md)。
 :::
 
 使用已有的 [face-api.js](https://github.com/justadudewhohacks/face-api.js/) 配合浏览器的 WebCam 可以很方便地搭建出一个人近乎实时的人脸检测效果 Demo。
@@ -23,7 +18,7 @@ face_landmark_68_mode 仅 350KB。
 
 为了更方便的使用，我们可以将其各点用对象进行命名并一一对应。
 
-见 `packages/vtuber/face.ts`。
+见 `packages/vtuber/src/face.ts`。
 
 <<< @/../packages/vtuber/src/face.ts
 

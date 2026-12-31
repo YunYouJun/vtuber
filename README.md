@@ -3,27 +3,22 @@
 [![CI](https://github.com/YunYouJun/vtuber/actions/workflows/ci.yml/badge.svg)](https://github.com/YunYouJun/vtuber/actions/workflows/ci.yml)
 [![GitHub deployments](https://img.shields.io/github/deployments/YunYouJun/vtuber/production?label=vercel&logo=vercel&logoColor=white)](https://vercel.com/yunyoujun/vtuber)
 
-从一开始的 Vtuber。
+在浏览器里用摄像头或本地视频驱动虚拟角色。录制一次，导出 `motion.json`，就能在 VRM 和 Live2D 中反复回放。
 
-> 为什么是从「一」开始，因为「零」已经有人用了，此外因为个人能力有限，过程中应该会可能尽可能使用一些已有的轮子。那么「一」便代表前辈们吧。（~~没有任何特殊含义~~）
+[试用 VRM](https://vtuber.yunyoujun.cn) · [录制与回放指南](https://docs.vtuber.yunyoujun.cn/guide/extensions) · [项目文档](https://docs.vtuber.yunyoujun.cn)
 
-- [奇怪的指南](https://docs.vtuber.yunyoujun.cn)
-- [在线示例](https://vtuber.yunyoujun.cn)
+![同一段面部动作同步驱动左侧的 VRM 和右侧的 Live2D，中央显示面部关键点](./docs/public/images/motion-replay.webp)
 
-![Preview](./docs/public/gif/preview-1.gif)
+*Alicia Solid（左）和小云（右）慢放同一段真人面捕。中间显示面部关键点，左右两端的画面为演示合成。*
 
-目前正在进行的工作：尽管 Three.js 的使用十分广泛，但从代码质量与类型提示上来看，我更喜欢 [Babylon.js](https://github.com/BabylonJS/Babylon.js)，因此我会将其图形渲染部分逐渐使用 Babylon 进行重构。（Please `packages/client/src/pages/babylon.vue`）
+## 本地运行
 
-## Usage
-
-推荐使用 Node.js 24 和 pnpm 9.15.9。
+推荐使用 Node.js 24 和 pnpm 9.15.9。在仓库根目录安装依赖，选择需要的客户端启动。
 
 ```bash
-# install dependencies
-pnpm i
-
-# dev
-pnpm run dev
+pnpm install --frozen-lockfile
+pnpm dev           # VRM
+pnpm live2d:dev    # Live2D，若要同时运行请另开终端
 ```
 
 ## 录制与回放动作
@@ -38,7 +33,7 @@ pnpm run dev
 
 ### 接入其他识别器
 
-[动作格式和播放器](./packages/vtuber/src/motion.ts) 使用项目自定义的 MediaPipe 关键点序列。顶层字段为 `format`（固定为 `vtuber/landmarks@1`）、原视频像素尺寸 `width`、`height` 和数组 `frames`。每帧的 `timeMs` 是从开始算起的非负毫秒数，须严格递增。未识别到的通道省略，整段至少包含一个有效通道。
+[动作格式和播放器](https://github.com/YunYouJun/vtuber/blob/main/packages/vtuber/src/motion.ts) 使用项目自定义的 MediaPipe 关键点序列。顶层字段为 `format`（固定为 `vtuber/landmarks@1`）、原视频像素尺寸 `width`、`height` 和数组 `frames`。每帧的 `timeMs` 是从开始算起的非负毫秒数，须严格递增。未识别到的通道省略，整段至少包含一个有效通道。
 
 | 通道 | 点数 | 坐标 |
 | --- | ---: | --- |
@@ -49,7 +44,7 @@ pnpm run dev
 
 点按 MediaPipe 顺序排列，每点含数值 `x`、`y`、`z`，可选 `visibility`。其他识别器可在导出时转换到上述约定。若需要在 VRM 工具间交换已解算的骨骼、表情和视线动画，可参考 [VRM Animation](https://vrm.dev/en/vrma/)，当前播放器只读取上述 JSON。
 
-## Dev
+## 开发与验证
 
 ```bash
 pnpm test          # 动作格式与回放时序
@@ -60,7 +55,7 @@ pnpm build:live2d
 
 手动验收时，选择一段包含转头和说话动作的真人短片，导出后确认 `frames` 中的时间递增、面部和身体关键点随动作变化。在 VRM 客户端和 Live2D 页面分别导入同一份文件，确认头部和嘴型跟随，并检查停止、再次导入和自然结束。模型和部分推理资源首次加载需要联网。
 
-### Docs
+### 构建文档
 
 ```bash
 # 构建文档
@@ -68,17 +63,18 @@ pnpm docs:build
 # docs/.vitepress/dist
 ```
 
-## Base
+## 技术栈
 
 VRM 客户端使用 Three.js 和 three-vrm 的标准化骨骼与表情接口。Live2D 客户端使用 PixiJS 8 和 `@jannchie/pixi-live2d-display`，需要支持 WebGL 的浏览器。两端沿用 `vtuber/landmarks@1`，旧录制无需转换。
 
-- ~~[face-api.js](https://github.com/justadudewhohacks/face-api.js/)~~
 - [google/mediapipe](https://github.com/google/mediapipe)
   - [Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 提供 Holistic Landmarker 和 Face Landmarker。
 - [kalidokit](https://github.com/yeemachine/kalidokit)
 
-## Thanks
+## 致谢
 
+- 演示动作提取自 [Xiph 测试素材库](https://media.xiph.org/video/derf/) 的 Foreman 片段。
+- [小云 Live2D](https://www.npmjs.com/package/@yunyoujun/live2d) 由 floverse 绘制，[鹿翎linger](https://space.bilibili.com/36903705) 制作模型。
 - [Alicia Solid | VRoid Hub](https://hub.vroid.com/characters/515144657245174640/models/6438391937465666012)
   - 利用条件: アバターOK/暴力表現OK/性的表現OK/法人OK/個人商用OK - 同人OK/改変OK/再配布OK/クレジット表記不要
 - [Kizuna AI official website](https://kizunaai.com/): 非商业模型免费使用
