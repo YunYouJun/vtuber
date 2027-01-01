@@ -54,6 +54,17 @@ pnpm build:live2d
 
 手动验收时，选择一段包含转头和说话动作的真人短片，导出后确认 `frames` 中的时间递增、面部和身体关键点随动作变化。在 VRM 客户端和 Live2D 页面分别导入同一份文件，确认头部和嘴型跟随，并检查停止、再次导入和自然结束。模型和部分推理资源首次加载需要联网。
 
+### 云乐坊 iOS 接入
+
+建议以 **Vtuber Studio**（标识 `vtuber`）作为一个应用，主站的 `/` 和 `/2d` 分别打开 VRM 和 Live2D，两种模式可以在同一个 WebView 内切换。主站支持免登录访问，独立 Live2D 站只提供 2D 模式。
+
+- 一句话简介：用摄像头或本地动作驱动 VRM 和 Live2D 角色。
+- 图标 [favicon.svg](https://vtuber.yunyoujun.cn/favicon.svg)，主题色 `#7253eb`。
+- [隐私说明](https://vtuber.yunyoujun.cn/privacy/) · [支持与反馈](https://github.com/YunYouJun/vtuber/issues)
+- 云乐坊公开投稿需使用已绑定的 `yunle.fun` 子域名。个人或工坊预览可直接使用 [主站](https://vtuber.yunyoujun.cn/)。
+
+iOS 容器开启内联视频播放，允许 WebGL。工作室读取 `window.ylf.getEnv()` 提供的安全区及胶囊位置；普通浏览器使用 CSS 安全区。首次使用实时捕捉时需要摄像头权限，动作文件回放无需摄像头。
+
 ### 主站部署
 
 [Cloudflare Pages](https://yunyoujun-vtuber.pages.dev) 通过 Git 集成自动构建 `main` 分支，生产域名为 [vtuber.yunyoujun.cn](https://vtuber.yunyoujun.cn)。GitHub Actions 独立运行测试、类型检查和构建，无需配置 Cloudflare 密钥。

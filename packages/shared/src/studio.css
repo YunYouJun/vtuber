@@ -1,4 +1,8 @@
 .studio {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--host-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--host-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--host-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--host-left, 0px));
   --ink: #26243e;
   --muted: #686880;
   --accent: #704ee7;
@@ -204,6 +208,14 @@ html:has(.studio[data-bg="clear"]) {
   cursor: not-allowed;
   opacity: 0.45;
 }
+.studio-controls {
+  position: absolute;
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  pointer-events: none;
+}
+.studio-controls > :not(.hide-hint) {
+  pointer-events: auto;
+}
 .studio .glass,
 .studio-head {
   background: var(--surface);
@@ -346,7 +358,7 @@ html:has(.studio[data-bg="clear"]) {
 }
 .studio .dock {
   position: absolute;
-  bottom: max(28px, env(safe-area-inset-bottom));
+  bottom: 28px;
   left: 50%;
   translate: -50%;
   border-radius: 24px;
@@ -431,11 +443,11 @@ html:has(.studio[data-bg="clear"]) {
 }
 .studio .popover {
   position: absolute;
-  width: min(310px, calc(100vw - 32px));
+  width: min(310px, calc(100% - 24px));
   padding: 19px;
   z-index: 5;
   border-radius: 21px;
-  max-height: calc(100dvh - 158px);
+  max-height: calc(100% - 158px);
   overflow: auto;
 }
 .popover h3 {
@@ -477,7 +489,7 @@ html:has(.studio[data-bg="clear"]) {
 .popover.models {
   left: 26px;
   top: 176px;
-  max-height: calc(100dvh - 195px);
+  max-height: calc(100% - 195px);
 }
 .popover.settings {
   bottom: 113px;
@@ -532,8 +544,8 @@ html:has(.studio[data-bg="clear"]) {
 }
 .studio .feed {
   position: absolute;
-  bottom: 115px;
-  right: 24px;
+  bottom: calc(115px + var(--safe-bottom));
+  right: calc(24px + var(--safe-right));
   border-radius: 18px;
   overflow: hidden;
   background: #201f34;
@@ -608,11 +620,11 @@ html:has(.studio[data-bg="clear"]) {
     font-size: 17px;
   }
   .studio .feed {
-    right: 12px;
-    bottom: 106px;
+    right: calc(12px + var(--safe-right));
+    bottom: calc(106px + var(--safe-bottom));
   }
 }
-@media (max-width: 620px) {
+@media (max-width: 620px), (max-height: 540px) and (max-width: 940px) {
   .signature strong,
   .utilities button:nth-child(3) {
     display: none;
@@ -664,7 +676,7 @@ html:has(.studio[data-bg="clear"]) {
   .studio .dock {
     padding: 6px;
     gap: 1px;
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: 14px;
     border-radius: 20px;
   }
   .studio .dock button:not(.toast) {
@@ -675,8 +687,8 @@ html:has(.studio[data-bg="clear"]) {
     padding: 7px 4px;
     border-radius: 14px;
   }
-  .studio .dock button:last-child {
-    min-width: 40px;
+  .studio .dock button:last-child:not(.toast) {
+    min-width: 42px;
   }
   .popover.bg {
     right: 12px;
@@ -695,17 +707,20 @@ html:has(.studio[data-bg="clear"]) {
     top: 140px;
   }
   .studio .feed {
-    bottom: 96px;
+    bottom: calc(96px + var(--safe-bottom));
     width: 112px;
   }
 }
 @media (max-height: 540px) {
   .tools {
-    top: 46%;
+    max-height: calc(100% - 112px);
+    overflow-y: auto;
+    top: 50%;
     gap: 0;
   }
-  .tools button {
-    min-height: 30px;
+  .studio .tools button {
+    min-height: 32px;
+    flex-shrink: 0;
   }
   .studio-head {
     height: 54px;
@@ -718,10 +733,15 @@ html:has(.studio[data-bg="clear"]) {
     top: 60px;
   }
   .popover.models {
-    top: 126px;
+    top: 76px;
+  }
+  .studio .popover.bg {
+    translate: none;
+    top: 60px;
+    bottom: auto;
   }
   .studio .popover {
-    max-height: 55vh;
+    max-height: min(55%, calc(100% - 86px));
   }
   .popover.settings {
     bottom: 77px;
@@ -759,6 +779,7 @@ html:has(.studio[data-bg="clear"]) {
 @media (max-width: 370px) {
   .studio .dock button:not(.toast) {
     min-width: 58px;
+    padding-inline: 2px;
     font-size: 10px;
   }
   .studio .modes a {

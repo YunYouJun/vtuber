@@ -89,6 +89,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
+        navigateFallbackDenylist: [/^\/privacy(?:\/|$)/],
         // Only download the detector when the user starts tracking.
         globIgnores: ['**/*.wasm'],
         runtimeCaching: [

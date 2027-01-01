@@ -63,14 +63,23 @@ const handleStyle = computed(() => ({
   cursor: 'nwse-resize',
 }))
 
+const controls = shallowRef<HTMLElement | null>(null)
 function keepVisible() {
-  size.value = Math.min(size.value, window.innerWidth - 32, window.innerHeight - 150)
-  x.value = Math.max(0, Math.min(x.value, window.innerWidth - size.value))
-  y.value = Math.max(64, Math.min(y.value, window.innerHeight - size.value - 96))
+  const bounds = controls.value?.getBoundingClientRect()
+  if (!bounds)
+    return
+  const top = bounds.top + 64
+  const bottom = bounds.bottom - 96
+  size.value = Math.min(size.value, bounds.width - 32, Math.max(80, bottom - top))
+  x.value = Math.max(bounds.left, Math.min(x.value, bounds.right - size.value))
+  y.value = Math.max(top, Math.min(y.value, bottom - size.value))
   position.value = { x: x.value, y: y.value }
 }
-useEventListener('resize', keepVisible)
-onMounted(keepVisible)
+onMounted(() => {
+  controls.value = frame.value?.closest('.studio')?.querySelector<HTMLElement>('.studio-controls') ?? null
+  keepVisible()
+})
+useResizeObserver(controls, keepVisible)
 
 const isRounded = ref(true)
 
@@ -98,6 +107,7 @@ const videoClass = computed(() => {
       <video
         id="webcamVideo"
         ref="video"
+        playsinline
         autoplay
         muted
         volume="0"
