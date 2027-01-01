@@ -54,6 +54,16 @@ pnpm build:live2d
 
 手动验收时，选择一段包含转头和说话动作的真人短片，导出后确认 `frames` 中的时间递增、面部和身体关键点随动作变化。在 VRM 客户端和 Live2D 页面分别导入同一份文件，确认头部和嘴型跟随，并检查停止、再次导入和自然结束。模型和部分推理资源首次加载需要联网。
 
+### 主站部署
+
+[Cloudflare Pages](https://yunyoujun-vtuber.pages.dev) 通过 Git 集成自动构建 `main` 分支，生产域名为 [vtuber.yunyoujun.cn](https://vtuber.yunyoujun.cn)。GitHub Actions 独立运行测试、类型检查和构建，无需配置 Cloudflare 密钥。
+
+Pages 项目 `yunyoujun-vtuber` 使用仓库根目录，设置 `NODE_VERSION=24` 和 `SKIP_DEPENDENCY_INSTALL=true`，输出目录为 `packages/client/dist`。
+
+```sh
+npx --yes pnpm@9.15.9 install --frozen-lockfile && npx --yes pnpm@9.15.9 build:client
+```
+
 ### 构建文档
 
 ```bash
