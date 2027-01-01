@@ -460,6 +460,12 @@ html:has(.studio[data-bg="clear"]) {
   min-height: 44px;
   font-weight: 500;
 }
+.studio .settings .row {
+  justify-content: flex-start;
+}
+.settings .row b {
+  margin-inline-start: auto;
+}
 .row b {
   font-size: 13px;
   color: var(--accent);

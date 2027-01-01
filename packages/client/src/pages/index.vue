@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AudioLines, Check, PictureInPicture2, Upload } from '@lucide/vue'
+import { ArrowLeftRight, AudioLines, Camera, Check, Maximize, PictureInPicture2, ScanFace, Upload, Video } from '@lucide/vue'
 import { modelList } from '@vtuber/shared'
 import { useVtuber } from 'vtuber'
 import { parseLipData } from 'vtuber/lip/parse'
@@ -171,21 +171,21 @@ onBeforeUnmount(() => {
     </template>
     <template #settings>
       <button
-        v-for="[label, value, action] in [
-          [t('摄像头预览', 'Camera preview'), store.showWebcam, store.toggleShowWebcam],
-          [t('显示原始画面', 'Show video'), webcam.show, webcam.toggleShow],
-          [t('绘制标记', 'Landmarks'), store.drawingGuides, store.toggleGuides],
-          [t('水平翻转', 'Mirror'), webcam.isFlipped, webcam.toggleIsFlipped],
-          [t('画面填充', 'Fill preview'), webcam.fitHeight, webcam.toggleFitHeight],
+        v-for="[icon, label, value, action] in [
+          [Camera, t('摄像头预览', 'Camera preview'), store.showWebcam, store.toggleShowWebcam],
+          [Video, t('显示原始画面', 'Show video'), webcam.show, webcam.toggleShow],
+          [ScanFace, t('绘制标记', 'Landmarks'), store.drawingGuides, store.toggleGuides],
+          [ArrowLeftRight, t('水平翻转', 'Mirror'), webcam.isFlipped, webcam.toggleIsFlipped],
+          [Maximize, t('画面填充', 'Fill preview'), webcam.fitHeight, webcam.toggleFitHeight],
         ] as const" :key="label" class="row" role="switch" :aria-checked="value" @click="action()"
       >
-        {{ label }}<b>{{ value ? t('开', 'On') : t('关', 'Off') }}</b>
+        <component :is="icon" aria-hidden="true" />{{ label }}<b>{{ value ? t('开', 'On') : t('关', 'Off') }}</b>
       </button>
       <button v-if="canPip" class="row" @click="picture">
-        {{ t('画中画', 'Picture in picture') }}<PictureInPicture2 />
+        <PictureInPicture2 aria-hidden="true" />{{ t('画中画', 'Picture in picture') }}
       </button>
       <button class="row" :disabled="active || !ready" @click="lips">
-        {{ t('嘴形演示', 'Lip demo') }}<AudioLines />
+        <AudioLines aria-hidden="true" />{{ t('嘴形演示', 'Lip demo') }}
       </button>
     </template>
   </StudioShell>

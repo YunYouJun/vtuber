@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOpen, Square, Video } from '@lucide/vue'
+import { Camera, FolderOpen, ScanFace, Square, Video } from '@lucide/vue'
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useStudioLanguage } from '../../../shared/src/studio'
 import StudioShell from '../../../shared/src/StudioShell.vue'
@@ -133,10 +133,10 @@ onBeforeUnmount(() => {
     </template>
     <template #settings>
       <button class="row" role="switch" :aria-checked="preview" @click="preview = !preview">
-        {{ t('摄像头预览', 'Camera preview') }}<b>{{ preview ? t('开', 'On') : t('关', 'Off') }}</b>
+        <Camera aria-hidden="true" />{{ t('摄像头预览', 'Camera preview') }}<b>{{ preview ? t('开', 'On') : t('关', 'Off') }}</b>
       </button>
       <button class="row" role="switch" :aria-checked="guides" @click="guides = !guides">
-        {{ t('绘制标记', 'Landmarks') }}<b>{{ guides ? t('开', 'On') : t('关', 'Off') }}</b>
+        <ScanFace aria-hidden="true" />{{ t('绘制标记', 'Landmarks') }}<b>{{ guides ? t('开', 'On') : t('关', 'Off') }}</b>
       </button>
     </template>
   </StudioShell>

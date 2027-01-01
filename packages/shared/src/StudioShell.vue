@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Box, Check, ChevronDown, CircleHelp, Expand, Eye, EyeOff, Focus, Layers, LoaderCircle, Maximize, Minus, Moon, Palette, Plus, Settings2, Shrink, Sun, X } from '@lucide/vue'
+import { Box, Check, ChevronDown, CircleHelp, Expand, Eye, EyeOff, Focus, Languages, Layers, LoaderCircle, Maximize, Minus, Moon, Palette, Plus, Settings2, Shrink, Sun, X } from '@lucide/vue'
 import { useDark, useEventListener, useFps, useFullscreen, useStorage } from '@vueuse/core'
 import { ref } from 'vue'
 import { useStudioLanguage } from './studio'
@@ -153,7 +153,7 @@ useEventListener('keydown', (e) => {
           <h3>{{ t('工作室设置', 'Studio settings') }}</h3>
           <slot name="settings" />
           <button class="row" @click="english = !english">
-            {{ t('界面语言', 'Language') }}<b>{{ english ? 'English' : '简体中文' }}</b>
+            <Languages aria-hidden="true" />{{ t('界面语言', 'Language') }}<b>{{ english ? 'English' : '简体中文' }}</b>
           </button>
         </template>
         <template v-else-if="panel === 'models'">
