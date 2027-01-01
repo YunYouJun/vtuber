@@ -66,7 +66,7 @@ pnpm docs:build
 
 VRM 客户端使用 Three.js 和 three-vrm 的标准化骨骼与表情接口。Live2D 客户端使用 PixiJS 8 和 `@jannchie/pixi-live2d-display`，需要支持 WebGL 的浏览器。两端沿用 `vtuber/landmarks@1`，旧录制无需转换。
 
-- [google/mediapipe](https://github.com/google/mediapipe)
+- [google/mediapipe](https://github.com/google-ai-edge/mediapipe)
   - [Tasks Vision](https://www.npmjs.com/package/@mediapipe/tasks-vision) 提供 Holistic Landmarker 和 Face Landmarker。
 - [kalidokit](https://github.com/yeemachine/kalidokit)
 
