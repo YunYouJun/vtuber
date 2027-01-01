@@ -61,7 +61,7 @@ pnpm build:live2d
 - 一句话简介：用摄像头或本地动作驱动 VRM 和 Live2D 角色。
 - 图标 [favicon.svg](https://vtuber.yunyoujun.cn/favicon.svg)，主题色 `#7253eb`。
 - [隐私说明](https://vtuber.yunyoujun.cn/privacy/) · [支持与反馈](https://github.com/YunYouJun/vtuber/issues)
-- 云乐坊公开投稿需使用已绑定的 `yunle.fun` 子域名。个人或工坊预览可直接使用 [主站](https://vtuber.yunyoujun.cn/)。
+- 云乐坊应用网址使用 [主站](https://vtuber.yunyoujun.cn/)，可见范围和投稿状态由云乐坊管理。
 
 iOS 容器开启内联视频播放，允许 WebGL。工作室读取 `window.ylf.getEnv()` 提供的安全区及胶囊位置；普通浏览器使用 CSS 安全区。首次使用实时捕捉时需要摄像头权限，动作文件回放无需摄像头。
 
