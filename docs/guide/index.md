@@ -4,7 +4,6 @@
 
 [![CI](https://github.com/YunYouJun/vtuber/actions/workflows/ci.yml/badge.svg)](https://github.com/YunYouJun/vtuber/actions/workflows/ci.yml)
 
-[![GitHub deployments](https://img.shields.io/github/deployments/YunYouJun/vtuber/production?label=vercel&logo=vercel&logoColor=white)](https://vercel.com/yunyoujun/vtuber)
 
 想先试试效果？打开 [VRM 在线示例](https://vtuber.yunyoujun.cn)，选择「从视频提取动作」，再把下载的 `motion.json` 导回页面。详细步骤见[录制与回放](./extensions.md)。
 

@@ -1,7 +1,6 @@
 # vtuber
 
 [![CI](https://github.com/YunYouJun/vtuber/actions/workflows/ci.yml/badge.svg)](https://github.com/YunYouJun/vtuber/actions/workflows/ci.yml)
-[![GitHub deployments](https://img.shields.io/github/deployments/YunYouJun/vtuber/production?label=vercel&logo=vercel&logoColor=white)](https://vercel.com/yunyoujun/vtuber)
 
 在浏览器里用摄像头或本地视频驱动虚拟角色。录制一次，导出 `motion.json`，就能在 VRM 和 Live2D 中反复回放。
 

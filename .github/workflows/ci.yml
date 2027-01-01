@@ -29,3 +29,36 @@ jobs:
           node --input-type=module -e "import 'use-vtuber'"
       - run: pnpm build:client
       - run: pnpm build:live2d
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.repository == 'YunYouJun/vtuber'
+        with:
+          name: studio
+          path: packages/client/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.repository == 'YunYouJun/vtuber'
+    runs-on: ubuntu-latest
+    concurrency: pages-production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save wrangler@4.177.0
+      - name: Publish studio to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROJECT: yunyoujun-vtuber
+        run: |
+          wrangler=node_modules/.bin/wrangler
+          "$wrangler" pages project list --json > projects.json
+          if ! jq -e --arg project "$PROJECT" 'any(.[]; .["Project Name"] == $project)' projects.json >/dev/null; then
+            "$wrangler" pages project create "$PROJECT" --production-branch main
+          fi
+          "$wrangler" pages deploy dist --project-name "$PROJECT" --branch main --commit-hash "$GITHUB_SHA"
