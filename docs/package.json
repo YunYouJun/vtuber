@@ -11,10 +11,11 @@
   },
   "devDependencies": {
     "@unocss/preset-icons": "66.15.0",
-    "markdown-it-katex": "2.0.3",
+    "@mdit/plugin-katex": "1.2.1",
+    "katex": "0.19.8",
     "unocss": "66.15.0",
     "vitepress": "1.6.4",
-    "rollup": "^4.0.0",
+    "rollup": "4.71.1",
     "sass": "1.109.0"
   }
 }

@@ -32,7 +32,7 @@
     "@types/three": "0.188.0",
     "@vueuse/core": "15.1.0",
     "tsup": "9.0.0",
-    "vue": "3.5.48"
+    "vue": "3.5.49"
   },
   "peerDependencies": {
     "@vueuse/core": "^15.1.0",

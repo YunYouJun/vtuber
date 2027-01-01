@@ -1,12 +1,10 @@
 import type { Theme } from 'vitepress'
-// import { VPTheme } from 'vitepress-theme-you'
 
-// default theme
-import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
+import { h } from 'vue'
 
 import './styles/index.scss'
-import './styles/katex.scss'
+import 'katex/dist/katex.min.css'
 
 import 'uno.css'
 

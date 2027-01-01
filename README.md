@@ -12,7 +12,7 @@
 
 ## 本地运行
 
-推荐使用 Node.js 24 和 pnpm 9.15.9。在仓库根目录安装依赖，选择需要的客户端启动。
+推荐使用 Node.js 26 LTS 和 pnpm 12.31.0。在仓库根目录安装依赖，选择需要的客户端启动。
 
 ```bash
 pnpm install --frozen-lockfile
@@ -58,10 +58,11 @@ pnpm build:live2d
 
 [Cloudflare Pages](https://yunyoujun-vtuber.pages.dev) 通过 Git 集成自动构建 `main` 分支，生产域名为 [vtuber.yunyoujun.cn](https://vtuber.yunyoujun.cn)。GitHub Actions 独立运行测试、类型检查和构建，无需配置 Cloudflare 密钥。
 
-Pages 项目 `yunyoujun-vtuber` 使用仓库根目录，设置 `NODE_VERSION=24` 和 `SKIP_DEPENDENCY_INSTALL=true`，输出目录为 `packages/client/dist`。
+Pages 项目 `yunyoujun-vtuber` 使用仓库根目录，设置 `NODE_VERSION=26` 和 `SKIP_DEPENDENCY_INSTALL=true`，输出目录为 `packages/client/dist`。
 
 ```sh
-npx --yes pnpm@9.15.9 install --frozen-lockfile && npx --yes pnpm@9.15.9 build:client
+PM=$(node -p 'require("./package.json").packageManager')
+npx --yes "$PM" install --frozen-lockfile && npx --yes "$PM" build:client
 ```
 
 ### 构建文档

@@ -21,7 +21,7 @@
 
 在工作室顶栏切换到「Live2D」，等小云加载完成，再点击「导入动作 JSON」。Live2D 只读取文件中的面部动作。
 
-如需单独运行 Live2D，可在仓库根目录安装依赖并启动独立客户端。推荐使用 Node.js 24 和 pnpm 9.15.9。
+如需单独运行 Live2D，可在仓库根目录安装依赖并启动独立客户端。推荐使用 Node.js 26 LTS 和 pnpm 12.31.0。
 
 ```bash
 pnpm install --frozen-lockfile

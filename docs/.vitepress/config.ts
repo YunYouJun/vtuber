@@ -1,8 +1,8 @@
 import type { DefaultTheme } from 'vitepress'
+import { katex } from '@mdit/plugin-katex'
 import { defineConfig } from 'vitepress'
-import mk from 'markdown-it-katex'
 // eslint-disable-next-line antfu/no-import-node-modules-by-path
-import { baseConfig } from '../node_modules/vitepress-theme-you/src/config'
+import { baseConfig } from '../node_modules/vitepress-theme-you/src/config/index.ts'
 
 export default defineConfig({
   extends: baseConfig,
@@ -21,7 +21,9 @@ export default defineConfig({
 
     // iconClass: 'i-ri-ghost-line',
 
-    nav: [{ text: '在线示例', link: 'https://vtuber.yunyoujun.cn' }],
+    nav: [
+      { text: '在线示例', link: 'https://vtuber.yunyoujun.cn' },
+    ],
 
     sidebar: {
       '/guide/': getGuideSidebar(),
@@ -33,13 +35,19 @@ export default defineConfig({
   },
 
   head: [
-    ['link', { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
-    ['meta', { name: 'author', content: 'YunYouJun' }],
+    [
+      'link',
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    [
+      'meta',
+      { name: 'author', content: 'YunYouJun' },
+    ],
   ],
 
   markdown: {
     config: (md) => {
-      md.use(mk)
+      md.use(katex)
     },
   },
 })

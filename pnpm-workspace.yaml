@@ -1,3 +1,35 @@
 packages:
   - packages/*
   - docs
+
+minimumReleaseAgeExclude:
+  - '@vue/compiler-core@3.5.49'
+  - '@vue/compiler-dom@3.5.49'
+  - '@vue/compiler-sfc@3.5.49'
+  - '@vue/compiler-ssr@3.5.49'
+  - '@vue/reactivity@3.5.49'
+  - '@vue/runtime-core@3.5.49'
+  - '@vue/runtime-dom@3.5.49'
+  - '@vue/server-renderer@3.5.49'
+  - '@vue/shared@3.5.49'
+  - vue@3.5.49
+  - katex@0.19.8
+  - html-minifier@5.8.6
+
+shamefullyHoist: true
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: true
+  vue-demi: true
+
+# Keep transitive build tools patched until their parent packages update their ranges.
+overrides:
+  'oxfmt>tinypool': 2.2.0
+  'workbox-build>glob': 15.0.20
+  'micromark-extension-math>katex': 0.19.8
+  'vitepress>vite': 8.4.6
+  'vitepress>@vitejs/plugin-vue': 6.1.2
+  'vite-ssg>html-minifier-terser': npm:html-minifier@5.8.6
+  'svgo>css-what': 8.1.0
+  'svgo>css-select': 7.0.0

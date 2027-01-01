@@ -1,7 +1,7 @@
 {
   "type": "module",
   "private": true,
-  "packageManager": "pnpm@9.15.9",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "build": "vite build",
     "build:ssg": "vite-ssg build",
@@ -22,7 +22,7 @@
     "@vueuse/core": "15.1.0",
     "nprogress": "0.2.0",
     "pinia": "4.1.1",
-    "vue": "3.5.48",
+    "vue": "3.5.49",
     "vue-i18n": "11.7.3",
     "vue-router": "5.7.7",
     "kalidokit": "1.1.5",
@@ -35,8 +35,8 @@
     "@intlify/unplugin-vue-i18n": "11.3.0",
     "@types/nprogress": "0.2.3",
     "@vitejs/plugin-vue": "6.1.2",
-    "@vue/compiler-dom": "3.5.48",
-    "@vue/server-renderer": "3.5.48",
+    "@vue/compiler-dom": "3.5.49",
+    "@vue/server-renderer": "3.5.49",
     "@vue/test-utils": "2.6.0",
     "eslint": "10.17.0",
     "jsdom": "31.3.0",
@@ -53,6 +53,6 @@
     "vite-ssg-sitemap": "0.11.1",
     "vitest": "5.1.2",
     "vue-tsc": "3.4.5",
-    "rollup": "^4.0.0"
+    "rollup": "4.71.1"
   }
 }
